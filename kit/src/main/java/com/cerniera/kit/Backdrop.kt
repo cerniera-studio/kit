@@ -95,6 +95,10 @@ object Backdrop {
         if (b.width() <= 0) return false
         val screen = screenSize(c)
         val old = seat(c, store, id)
+        // A tap mid-scroll or mid-swipe in a launcher stack can hand over a sliver of the widget (28 Nov
+        // 2026: an agenda "measured" 60x288 when told 192x268, then drawn 60 wide). Such a rectangle
+        // isn't the widget: it is ignored, and the last good measurement kept.
+        if (root && !plausible(b.width().toFloat(), b.height().toFloat(), reported, density(c))) return false
         val seat = if (root) Seat(b.left.toFloat(), b.top.toFloat(), b.width().toFloat(), b.height().toFloat(), screen.x, screen.y, true, reported.width, reported.height) else {
             if (hit == null || sizeDp == null || hit.width() <= 0f) return false
             val d = density(c)
@@ -107,6 +111,17 @@ object Backdrop {
             Math.abs(old.width - seat.width) > 1f || Math.abs(old.height - seat.height) > 1f
         if (moved) put(store.edit(), id, seat).apply()
         return moved
+    }
+
+    /**
+     * Whether a measured rectangle, [w] x [h] px, can be the widget the launcher reports as
+     * [reported] dp: within 30% either way on each side. Launchers misreport by a few percent, and a
+     * stack by up to about a fifth; anything further out is a partial or moving view.
+     */
+    fun plausible(w: Float, h: Float, reported: android.util.SizeF, d: Float): Boolean {
+        if (reported.width <= 0f || reported.height <= 0f) return w > 0f && h > 0f
+        val fx = w / (reported.width * d); val fy = h / (reported.height * d)
+        return fx in 0.7f..1.3f && fy in 0.7f..1.3f
     }
 
     /**

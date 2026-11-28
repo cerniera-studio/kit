@@ -39,7 +39,7 @@ class FamilyRulesTest {
     }
 
     @Test fun onlyTheFamilyIsFamily() {
-        assertTrue(FamilyRules.isFamily("com.cerniera.settimana"))
+        assertTrue(FamilyRules.isFamily("com.cerniera.riserva"))
         assertTrue(FamilyRules.isFamily("com.fergusonconsultancy.foldtaskbar"))
         assertFalse(FamilyRules.isFamily("com.example.cerniera"))
         assertFalse(FamilyRules.isFamily(null))
