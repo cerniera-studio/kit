@@ -58,8 +58,10 @@ enum class Finish(val label: String, val fill: Int, val ink: Int, val edge: Int,
 
     val short get() = label.substringBefore(" (")
 
-    /** One line on what the finish is, under its tile in the pickers (28 Nov 2026). */
-    val about: String get() = when (this) {
+    /** One line on what the finish is and whether it adapts, under its tile in the pickers (28 Nov 2026). */
+    val about: String get() = "$look · ${if (adaptive) "Adaptive" else "Not adaptive"}"
+
+    private val look: String get() = when (this) {
         VETRO -> "Frosted glass, tinted by your wallpaper"
         CRISTALLO -> "Clear glass, the wallpaper barely softened"
         GOCCIA -> "A domed drop of water that bends the wallpaper"
