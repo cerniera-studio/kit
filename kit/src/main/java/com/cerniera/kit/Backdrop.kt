@@ -59,7 +59,7 @@ object Backdrop {
     class LiveView(val ox: Float, val oy: Float, val gain: FloatArray?, val screenW: Int, val screenH: Int)
 
     /** The seat of widget [id] last measured on any screen, from the app's own [store] of seats. */
-    fun seat(store: SharedPreferences, id: Int): Seat? = Seat.decode(store.getString("seat_$id", null))
+    fun seat(store: SharedPreferences, id: Int): Seat? { refresh(store); return Seat.decode(store.getString("seat_$id", null)) }
 
     // A seat per screen as well (27 Nov 2026). Smart Launcher shows one widget on both of the Fold's
     // screens, and a single seat measured on one was lost on the other each time the phone was folded
@@ -68,6 +68,7 @@ object Backdrop {
 
     /** The seat of widget [id] on the screen in use now, else the last one measured on any screen. */
     fun seat(c: Context, store: SharedPreferences, id: Int): Seat? {
+        refresh(store)
         val s = screenSize(c)
         return Seat.decode(store.getString(screenKey(id, s.x, s.y), null)) ?: seat(store, id)
     }
@@ -78,7 +79,7 @@ object Backdrop {
 
     /** Forgets every seat of widget [id], on every screen. */
     fun forget(store: SharedPreferences, id: Int) {
-        val e = store.edit().remove("seat_$id")
+        val e = store.edit().remove("seat_$id").remove("seatcand_$id")
         store.all.keys.filter { it.startsWith("seat_$id@") }.forEach { e.remove(it) }
         e.apply()
     }
@@ -98,7 +99,7 @@ object Backdrop {
         // A tap mid-scroll or mid-swipe in a launcher stack can hand over a sliver of the widget (28 Nov
         // 2026: an agenda "measured" 60x288 when told 192x268, then drawn 60 wide). Such a rectangle
         // isn't the widget: it is ignored, and the last good measurement kept.
-        if (root && !plausible(b.width().toFloat(), b.height().toFloat(), reported, density(c))) return false
+        if (root && !accept(c, store, id, floatArrayOf(b.left.toFloat(), b.top.toFloat(), b.width().toFloat(), b.height().toFloat()), reported)) return false
         val seat = if (root) Seat(b.left.toFloat(), b.top.toFloat(), b.width().toFloat(), b.height().toFloat(), screen.x, screen.y, true, reported.width, reported.height) else {
             if (hit == null || sizeDp == null || hit.width() <= 0f) return false
             val d = density(c)
@@ -114,14 +115,27 @@ object Backdrop {
     }
 
     /**
-     * Whether a measured rectangle, [w] x [h] px, can be the widget the launcher reports as
-     * [reported] dp: within 30% either way on each side. Launchers misreport by a few percent, and a
-     * stack by up to about a fifth; anything further out is a partial or moving view.
+     * Whether a measured rectangle [rect] (left, top, width, height, px) is widget [id]'s seat, by
+     * [SeatRules]: only once the same rectangle has been seen twice.
      */
-    fun plausible(w: Float, h: Float, reported: android.util.SizeF, d: Float): Boolean {
-        if (reported.width <= 0f || reported.height <= 0f) return w > 0f && h > 0f
-        val fx = w / (reported.width * d); val fy = h / (reported.height * d)
-        return fx in 0.7f..1.3f && fy in 0.7f..1.3f
+    fun accept(c: Context, store: SharedPreferences, id: Int, rect: FloatArray, reported: android.util.SizeF): Boolean {
+        val key = "seatcand_$id"
+        val s = screenSize(c)
+        val kept = Seat.decode(store.getString(screenKey(id, s.x, s.y), null))?.takeIf { it.exact }?.let { floatArrayOf(it.left, it.top, it.width, it.height) }
+        return when (SeatRules.judge(rect, reported.width, reported.height, density(c), kept, SeatRules.decode(store.getString(key, null)))) {
+            SeatRules.Verdict.TAKE -> { store.edit().remove(key).apply(); true }
+            SeatRules.Verdict.HOLD -> { store.edit().putString(key, SeatRules.encode(rect)).apply(); false }
+            SeatRules.Verdict.REFUSE -> false
+        }
+    }
+
+    // Seats measured before 28 Nov 2026 may be a stack card caught mid-turn; each is dropped once,
+    // and the next tap or Live mode reading measures it afresh under SeatRules.
+    private fun refresh(store: SharedPreferences) {
+        if (store.getBoolean("seats_v2", false)) return
+        val e = store.edit()
+        store.all.keys.filter { it.startsWith("seat_") || it.startsWith("seatcand_") }.forEach { e.remove(it) }
+        e.putBoolean("seats_v2", true).apply()
     }
 
     /**
