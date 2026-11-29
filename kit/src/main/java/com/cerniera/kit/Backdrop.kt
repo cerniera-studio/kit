@@ -58,8 +58,31 @@ object Backdrop {
      */
     class LiveView(val ox: Float, val oy: Float, val gain: FloatArray?, val screenW: Int, val screenH: Int)
 
-    /** The seat of widget [id], from the app's own [store] of seats. */
-    fun seat(store: SharedPreferences, id: Int): Seat? = Seat.decode(store.getString("seat_$id", null))
+    /** The seat of widget [id] last measured on any screen, from the app's own [store] of seats. */
+    fun seat(store: SharedPreferences, id: Int): Seat? { refresh(store); return Seat.decode(store.getString("seat_$id", null)) }
+
+    // A seat per screen as well (27 Nov 2026). Smart Launcher shows one widget on both of the Fold's
+    // screens, and a single seat measured on one was lost on the other each time the phone was folded
+    // or opened (Mechack's size report: "measured on the other screen"), until the next tap.
+    private fun screenKey(id: Int, w: Int, h: Int) = "seat_$id@${w}x$h"
+
+    /** The seat of widget [id] on the screen in use now, else the last one measured on any screen. */
+    fun seat(c: Context, store: SharedPreferences, id: Int): Seat? {
+        refresh(store)
+        val s = screenSize(c)
+        return Seat.decode(store.getString(screenKey(id, s.x, s.y), null)) ?: seat(store, id)
+    }
+
+    /** Keeps [seat] for widget [id], as the latest and as the one for its own screen. */
+    fun put(e: SharedPreferences.Editor, id: Int, seat: Seat): SharedPreferences.Editor =
+        seat.encode().let { e.putString("seat_$id", it).putString(screenKey(id, seat.screenW, seat.screenH), it) }
+
+    /** Forgets every seat of widget [id], on every screen. */
+    fun forget(store: SharedPreferences, id: Int) {
+        val e = store.edit().remove("seat_$id").remove("seatcand_$id")
+        store.all.keys.filter { it.startsWith("seat_$id@") }.forEach { e.remove(it) }
+        e.apply()
+    }
 
     /**
      * Records where widget [id] sits, from a tap's [intent]. Its source bounds are the tapped area's
@@ -72,7 +95,11 @@ object Backdrop {
         val b = intent.sourceBounds ?: return false
         if (b.width() <= 0) return false
         val screen = screenSize(c)
-        val old = seat(store, id)
+        val old = seat(c, store, id)
+        // A tap mid-scroll or mid-swipe in a launcher stack can hand over a sliver of the widget (28 Nov
+        // 2026: an agenda "measured" 60x288 when told 192x268, then drawn 60 wide). Such a rectangle
+        // isn't the widget: it is ignored, and the last good measurement kept.
+        if (root && !accept(c, store, id, floatArrayOf(b.left.toFloat(), b.top.toFloat(), b.width().toFloat(), b.height().toFloat()), reported)) return false
         val seat = if (root) Seat(b.left.toFloat(), b.top.toFloat(), b.width().toFloat(), b.height().toFloat(), screen.x, screen.y, true, reported.width, reported.height) else {
             if (hit == null || sizeDp == null || hit.width() <= 0f) return false
             val d = density(c)
@@ -83,8 +110,32 @@ object Backdrop {
         val moved = old == null || old.screenW != seat.screenW || old.screenH != seat.screenH || old.exact != seat.exact ||
             Math.abs(old.left - seat.left) > 2f || Math.abs(old.top - seat.top) > 2f ||
             Math.abs(old.width - seat.width) > 1f || Math.abs(old.height - seat.height) > 1f
-        if (moved) store.edit().putString("seat_$id", seat.encode()).apply()
+        if (moved) put(store.edit(), id, seat).apply()
         return moved
+    }
+
+    /**
+     * Whether a measured rectangle [rect] (left, top, width, height, px) is widget [id]'s seat, by
+     * [SeatRules]: only once the same rectangle has been seen twice.
+     */
+    fun accept(c: Context, store: SharedPreferences, id: Int, rect: FloatArray, reported: android.util.SizeF): Boolean {
+        val key = "seatcand_$id"
+        val s = screenSize(c)
+        val kept = Seat.decode(store.getString(screenKey(id, s.x, s.y), null))?.takeIf { it.exact }?.let { floatArrayOf(it.left, it.top, it.width, it.height) }
+        return when (SeatRules.judge(rect, reported.width, reported.height, density(c), kept, SeatRules.decode(store.getString(key, null)))) {
+            SeatRules.Verdict.TAKE -> { store.edit().remove(key).apply(); true }
+            SeatRules.Verdict.HOLD -> { store.edit().putString(key, SeatRules.encode(rect)).apply(); false }
+            SeatRules.Verdict.REFUSE -> false
+        }
+    }
+
+    // Seats measured before 28 Nov 2026 may be a stack card caught mid-turn; each is dropped once,
+    // and the next tap or Live mode reading measures it afresh under SeatRules.
+    private fun refresh(store: SharedPreferences) {
+        if (store.getBoolean("seats_v2", false)) return
+        val e = store.edit()
+        store.all.keys.filter { it.startsWith("seat_") || it.startsWith("seatcand_") }.forEach { e.remove(it) }
+        e.putBoolean("seats_v2", true).apply()
     }
 
     /**
@@ -116,8 +167,12 @@ object Backdrop {
     /** Forgets the wallpaper, after it changes. */
     fun invalidate() = synchronized(this) { cached = null; cachedKey = null }
 
-    /** Whether a live wallpaper is showing, which no app can take a picture of. */
+    /** Whether a live wallpaper is showing, which no app can take a picture of (Solco aside, see SolcoStill). */
     fun liveWallpaper(c: Context): Boolean = runCatching { WallpaperManager.getInstance(c).wallpaperInfo != null }.getOrDefault(false)
+
+    /** Whether the live wallpaper showing is Solco, which saves a still of itself for the family. */
+    fun solcoShowing(c: Context): Boolean =
+        runCatching { WallpaperManager.getInstance(c).wallpaperInfo?.packageName == SolcoStill.PACKAGE }.getOrDefault(false)
 
     /** Whether the wallpaper image itself can be read: Android 13 and later ask for all-files access. */
     fun canReadWallpaper(): Boolean = Environment.isExternalStorageManager()
@@ -129,9 +184,12 @@ object Backdrop {
      */
     fun wallpaper(c: Context, store: SharedPreferences, seat: Seat?): Bitmap? = synchronized(this) {
         val chosen = store.getString(if (seat?.onCover == true) "image_cover" else "image_main", null)
-        val key = chosen ?: "system"
+        // Solco live (27 Nov 2026): the still it saves of what it draws, by screen and version
+        val solco = if (chosen == null && solcoShowing(c)) SolcoStill.stamp(c, seat?.onCover == true) else null
+        val key = chosen ?: solco?.let { "solco:${seat?.onCover == true}:$it" } ?: "system"
         if (cachedKey == key) cached?.let { return it }
-        val bmp = if (chosen != null) runCatching { decode(c, Uri.parse(chosen)) }.getOrNull() else systemWallpaper(c)
+        val bmp = if (chosen != null) runCatching { decode(c, Uri.parse(chosen)) }.getOrNull()
+            else if (solco != null) SolcoStill.read(c, seat?.onCover == true) else systemWallpaper(c)
         cached = bmp; cachedKey = key
         bmp
     }
@@ -175,14 +233,20 @@ object Backdrop {
     fun ground(c: Context, store: SharedPreferences, id: Int, liveView: LiveView? = null): Ground {
         // A seat belongs to the screen and orientation it was measured on (12 Nov)
         val now = screenSize(c)
-        val seat = seat(store, id)?.takeIf { it.screenW == now.x && it.screenH == now.y }
+        val seat = seat(c, store, id)?.takeIf { it.screenW == now.x && it.screenH == now.y }
         val wall = wallpaper(c, store, seat)
         // An app that knows where the launcher has the wallpaper on this widget's page, and its tint
         // (Fold Widgets' live mode), passes it in
-        val live = liveView?.takeIf { seat != null && it.screenW == seat.screenW && it.screenH == seat.screenH }
+        var live = liveView?.takeIf { seat != null && it.screenW == seat.screenW && it.screenH == seat.screenH }
+        val livePaper = liveWallpaper(c)
+        // Solco's still is the screen itself: no launcher offset to apply, only its tint
+        if (livePaper) live = live?.let { LiveView(0f, 0f, it.gain, it.screenW, it.screenH) }
         val family = wallpaperColour(c)
         if (seat != null && wall != null) slice(wall, seat, live, family)?.let { return it }
-        return Ground.flat(family)
+        // A live wallpaper with no picture to read (27 Nov 2026): glass can't see what passes behind its
+        // words, so it is judged against the brightest thing that might (Solco's rings of light grain
+        // ran behind Dorso's "4 min read" and took its contrast). Solid finishes are not affected.
+        return if (livePaper) Ground.unseen(family) else Ground.flat(family)
     }
 
     /**
@@ -253,7 +317,9 @@ object Backdrop {
 class Ground private constructor(val frost: Bitmap?, val clear: Bitmap?, val margin: Int, val zones: IntArray, val seated: Boolean,
                                  val bright: IntArray = zones, val dark: IntArray = zones, val sharp: Bitmap? = null,
                                  /** The wallpaper's own colour, the same in every app (27 Nov 2026): what solid finishes take their tone from. */
-                                 val family: Int = zones[0]) {
+                                 val family: Int = zones[0],
+                                 /** A live wallpaper no app can see: the ink stays on the wallpaper's own side ([unseen]). */
+                                 val unseen: Boolean = false) {
     /** The zone colour nearest a point given as fractions of the widget's width and height. */
     fun at(fx: Float, fy: Float): Int {
         val x = (fx * COLS).toInt().coerceIn(0, COLS - 1)
@@ -266,6 +332,18 @@ class Ground private constructor(val frost: Bitmap?, val clear: Bitmap?, val mar
         const val ROWS = 4
 
         fun flat(colour: Int) = Ground(null, null, 0, IntArray(COLS * ROWS) { colour }, false, family = colour)
+
+        /**
+         * A live wallpaper no app can see: [colour] at its darkest, with lighter grain passing behind.
+         * 27 Nov 2026, second take: judging it against near-white let the cheaper ink be dark, so the
+         * glass thickened towards ivory and Fold Widgets' cards turned pale grey in a stack beside
+         * Dorso's dark glass over the same Solco (Mechack's recording). Now the ink stays on the
+         * wallpaper's side, and the light it is proven against is the colour halfway to ivory: the
+         * glass thickens a little in the wallpaper's own tone, never changes side.
+         */
+        fun unseen(colour: Int) = Ground(null, null, 0, IntArray(COLS * ROWS) { colour }, false,
+            bright = IntArray(COLS * ROWS) { blendOpaque(colour, 0xFFEDEBE6.toInt(), 0.5f) }, dark = IntArray(COLS * ROWS) { colour },
+            family = colour, unseen = true)
 
         /** From a picture of the ground reaching [margin] px beyond the widget on every side. */
         fun of(picture: Bitmap, margin: Int = 0, seated: Boolean = true, family: Int? = null): Ground {
