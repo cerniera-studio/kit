@@ -10,16 +10,16 @@ import android.util.SizeF
  * One look for every Cerniera widget (26 Nov 2026).
  *
  * Fold Widgets is where the family's look is chosen: the finish, the corners, and the images behind
- * the glass. Every other app with a widget (Nodo, Dorso, Riserva, Settimana, and any to come) wears
+ * the glass. Every other app with a widget (Nodo, Dorso, Riserva, and any to come) wears
  * it through this object, so the same code does the same thing in every app.
  *
  * Before this, each app had its own copy of the follower code, and the copies had drifted. Mechack
- * saw the result on his Fold on 26 Nov: Nodo, Riserva and Settimana side by side in three different
+ * saw the result on his Fold on 26 Nov: the family's widgets side by side in three different
  * looks, some stuck on an old finish.
- *  - Settimana was never told when the finish changed (Fold Widgets' list of followers stopped at
- *    Riserva), so it kept whatever it last drew.
- *  - Riserva and Settimana never took up their places from Fold Widgets' live mode, and could not
- *    read the wallpaper, so an adaptive finish took a different tone over them than over Nodo.
+ *  - An app left off Fold Widgets' fixed list of followers was never told when the finish
+ *    changed, so it kept whatever it last drew.
+ *  - Riserva never took up its places from Fold Widgets' live mode, and could not
+ *    read the wallpaper, so an adaptive finish took a different tone over it than over Nodo.
  *  - A follower that found Fold Widgets slow to answer fell back to Vetro at 24 until its next redraw.
  *  - Nodo could be switched off following.
  *
