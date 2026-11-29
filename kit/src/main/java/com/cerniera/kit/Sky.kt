@@ -13,7 +13,7 @@ import kotlin.math.sin
 import kotlin.math.tan
 
 /**
- * The family's one sky. Solco's disc, Sipario's light, Sveglia's dawn and Meridiana's shadow all
+ * The family's one sky. Solco's disc, Sipario's light and Sveglia's dawn all
  * read the sun and moon from here, so wherever the phone is they put the sun in the same place.
  *
  * Pure arithmetic: no network, no permissions, no Android. The caller supplies the place (each
