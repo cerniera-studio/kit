@@ -57,6 +57,29 @@ enum class Finish(val label: String, val fill: Int, val ink: Int, val edge: Int,
     OTTONE("Ottone (adaptive)", 0xF8D2B47C.toInt(), 0xFF241A0E.toInt(), 0x59FFF1CC, 0xFF6A4512.toInt(), adaptive = true);
 
     val short get() = label.substringBefore(" (")
+
+    /** One line on what the finish is and whether it adapts, under its tile in the pickers (28 Nov 2026). */
+    val about: String get() = "$look · ${if (adaptive) "Adaptive" else "Not adaptive"}"
+
+    private val look: String get() = when (this) {
+        VETRO -> "Frosted glass, tinted by your wallpaper"
+        CRISTALLO -> "Clear glass, the wallpaper barely softened"
+        GOCCIA -> "A domed drop of water that bends the wallpaper"
+        SMOKE -> "Dark translucent glass, deepest at its edges"
+        MEMBRANE -> "A thin translucent skin in your wallpaper's colour"
+        ROSSO -> "Deep red lacquer with ivory type"
+        AVORIO -> "Warm ivory with dark type"
+        CARBONIO -> "Near-black with pale type"
+        CERAMICA -> "A glaze in your wallpaper's own hue"
+        VISCONTI -> "Deep green with ivory type and a champagne edge"
+        PAPER -> "Bright off-white with dark type"
+        OTTONE -> "Brushed brass with dark type"
+    }
+
+    companion object {
+        /** Every finish by name, A to Z, as the pickers show them (28 Nov 2026). */
+        fun alphabetical(): List<Finish> = entries.sortedBy { it.short.lowercase() }
+    }
 }
 
 /** One face of a finish: the glass, its ink, its edge and its light, and how opaque its muted ink must be. */
@@ -169,7 +192,8 @@ fun legibleFaces(finish: Finish, ground: Ground, throughBlur: Boolean): Array<Fa
     val usual = lightOver(lum(avg))
     val a = zones.map { legibleFace(finish, it, hi, lo, usual) }
     val b = zones.map { legibleFace(finish, it, hi, lo, !usual) }
-    val pick = if (b.sumOf { it.second } < a.sumOf { it.second }) b else a
+    // Over a live wallpaper no app can see, the ink never leaves the wallpaper's side (Ground.unseen)
+    val pick = if (!ground.unseen && b.sumOf { it.second } < a.sumOf { it.second }) b else a
     return pick.map { it.first }.toTypedArray()
 }
 
