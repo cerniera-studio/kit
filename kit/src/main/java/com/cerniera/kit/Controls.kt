@@ -149,6 +149,18 @@ class Screen(private val ctx: Context, name: String, over: String, maxWidthDp: I
     }
 
     fun section(title: String) = column.addView(ctx.eyebrow(title))
+
+    /** The settings order (see [SettingsOrder]): a section heading that also checks its place. */
+    val order = SettingsOrder.Check.of(ctx)
+
+    private val headings = mutableListOf<View>()
+
+    fun section(title: String, tier: Tier) {
+        // A page rebuilt into the same column starts its order again
+        if (headings.none { it.parent === column }) { headings.clear(); order.reset() }
+        order.at(title, tier)
+        headings += ctx.eyebrow(title).also { column.addView(it) }
+    }
 }
 
 /** A rounded status pill: a coloured dot and a word. Hidden until first set. */
