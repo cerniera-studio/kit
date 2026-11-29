@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.drawable.InsetDrawable
 import android.os.SystemClock
 import android.view.Choreographer
 import android.view.Gravity
@@ -251,10 +252,13 @@ class Toggle(ctx: Context, on: Boolean, private val changed: (Boolean) -> Unit) 
         }
     }
 
-    override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(context.px(50), context.px(30))
+    // Collaudo (29 Nov 2026): the tap area is 48 dp tall; the pill is still drawn 50 x 30 dp in its middle
+    override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(context.px(50), context.px(48))
 
     override fun onDraw(c: Canvas) {
-        val h = height.toFloat(); val w = width.toFloat()
+        val h = context.px(30).toFloat(); val w = width.toFloat()
+        val top = (height - h) / 2f
+        c.save(); c.translate(0f, top)
         r.set(0f, 0f, w, h)
         p.style = Paint.Style.FILL
         p.color = blend(Kit.RAISED, Kit.CHAMPAGNE, pos)
@@ -268,6 +272,7 @@ class Toggle(ctx: Context, on: Boolean, private val changed: (Boolean) -> Unit) 
         val x = context.px(3) + (w - d - context.px(6)) * pos
         p.color = blend(Kit.MUTED, Kit.GROUND, pos)
         c.drawCircle(x + d / 2, h / 2, d / 2, p)
+        c.restore()
     }
 }
 
@@ -289,12 +294,15 @@ class Segmented(ctx: Context, private val options: List<String>, selected: Int, 
 
     init {
         setWillNotDraw(false)
-        background = rounded(Kit.RAISED, ctx.px(16).toFloat())
-        setPadding(ctx.px(4), ctx.px(4), ctx.px(4), ctx.px(4))
+        // Collaudo (29 Nov 2026): every option is a 48 dp tap target; the track is drawn 44 dp tall in the
+        // middle of the 48 and the thumb 36 dp, exactly as before
+        background = InsetDrawable(rounded(Kit.RAISED, ctx.px(16).toFloat()), 0, ctx.px(2), 0, ctx.px(2))
+        setPadding(ctx.px(4), 0, ctx.px(4), 0)
         options.forEachIndexed { i, o ->
             val t = ctx.text(o, 14f, if (i == index) Kit.GROUND else Kit.INK, 500).apply {
                 gravity = Gravity.CENTER
-                setPadding(ctx.px(6), ctx.px(10), ctx.px(6), ctx.px(10))
+                setPadding(ctx.px(6), 0, ctx.px(6), 0)
+                minHeight = ctx.px(48)
                 setOnClickListener { choose(i); performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
             }
             labels += t
@@ -345,7 +353,7 @@ class Segmented(ctx: Context, private val options: List<String>, selected: Int, 
         super.onDraw(c)
         thumb.color = Kit.CHAMPAGNE
         val right = if (thumbR < 0f) thumbX + segW() else thumbR
-        r.set(thumbX, paddingTop.toFloat(), right, (height - paddingBottom).toFloat())
+        r.set(thumbX, context.px(6).toFloat(), right, (height - context.px(6)).toFloat())
         val rad = context.px(12).toFloat()
         c.drawRoundRect(r, rad, rad, thumb)
     }
