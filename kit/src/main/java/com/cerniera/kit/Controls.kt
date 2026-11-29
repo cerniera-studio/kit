@@ -631,10 +631,14 @@ class Sheet private constructor(private val host: ViewGroup, private val scrim: 
             panel.addView(head)
             // The body scrolls, so a tall sheet never pushes its own Save off the screen
             val body = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, a.px(28)) }
-            val room = host.height.takeIf { it > 0 } ?: a.resources.displayMetrics.heightPixels
-            val maxH = (room * 0.9f).toInt() - a.px(96)
+            // Collaudo (29 Nov 2026): measured against the window it is in now, every time, so a sheet
+            // opened on the main screen still fits when the phone is folded to the cover or turned
             val scroll = object : ScrollView(a) {
-                override fun onMeasure(w: Int, h: Int) = super.onMeasure(w, MeasureSpec.makeMeasureSpec(maxH, MeasureSpec.AT_MOST))
+                override fun onMeasure(w: Int, h: Int) {
+                    val room = host.height.takeIf { it > 0 } ?: a.resources.displayMetrics.heightPixels
+                    val maxH = ((room * 0.9f).toInt() - a.px(96)).coerceAtLeast(a.px(120))
+                    super.onMeasure(w, MeasureSpec.makeMeasureSpec(maxH, MeasureSpec.AT_MOST))
+                }
             }.apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; addView(body) }
             scrollRef = scroll
             panel.addView(scroll, LinearLayout.LayoutParams(-1, -2))
@@ -644,9 +648,9 @@ class Sheet private constructor(private val host: ViewGroup, private val scrim: 
             actionView?.setOnClickListener { v -> v.performHapticFeedback(HapticFeedbackConstants.CONFIRM); action?.second?.invoke(sheet) }
             build(sheet)
             host.addView(scrim, FrameLayout.LayoutParams(-1, -1))
-            // Sized to the window it sits in (split screen, pop-up), not the display
-            val w = minOf(host.width.takeIf { it > 0 } ?: a.resources.displayMetrics.widthPixels, a.px(620))
-            host.addView(panel, FrameLayout.LayoutParams(w, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
+            // Sized to the window it sits in (split screen, pop-up), not the display, and again whenever
+            // that window changes: the full width, up to 620 dp
+            host.addView(panel, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
             panel.translationY = a.resources.displayMetrics.heightPixels.toFloat()
             panel.post {
                 panel.translationY = panel.height.toFloat()
@@ -672,6 +676,12 @@ private class PullPanel(c: Context, private val scrim: View, private val close: 
     private var allowed = false
     private var dragging = false
     private var vt: VelocityTracker? = null
+    private val widest = c.px(620)
+
+    override fun onMeasure(w: Int, h: Int) {
+        val ws = if (MeasureSpec.getSize(w) > widest) MeasureSpec.makeMeasureSpec(widest, MeasureSpec.EXACTLY) else w
+        super.onMeasure(ws, h)
+    }
 
     override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
         when (e.actionMasked) {
