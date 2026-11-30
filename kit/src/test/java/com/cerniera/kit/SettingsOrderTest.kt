@@ -21,4 +21,16 @@ class SettingsOrderTest {
 
     @Test fun nothingToNameWhenInOrder() =
         assertNull(SettingsOrder.firstStepBack(listOf("Access" to Tier.ACCESS, "Finish" to Tier.LOOK)))
+
+    @Test fun lookCanLead() = assertTrue(
+        SettingsOrder.inOrder(listOf(Tier.ACCESS, Tier.LOOK, Tier.APP, Tier.FAMILY, Tier.TECHNICAL, Tier.NOTES), lead = Tier.LOOK),
+    )
+
+    @Test fun leadStillKeepsAccessFirst() =
+        assertFalse(SettingsOrder.inOrder(listOf(Tier.LOOK, Tier.ACCESS), lead = Tier.LOOK))
+
+    @Test fun withoutALeadLookStaysBelow() =
+        assertFalse(SettingsOrder.inOrder(listOf(Tier.LOOK, Tier.APP)))
+
+    @Test fun technicalCannotLead() = assertEquals(Tier.entries.toList(), SettingsOrder.order(Tier.TECHNICAL))
 }
