@@ -57,7 +57,11 @@ fun Context.endValue(s: String, color: Int = Kit.MUTED) = text(s, 14f, color, 50
  * lag a little behind and spring back. Concentrato: above a walking pace, eyebrows and the lines
  * under titles fall away, and return as the page settles.
  */
-class Screen(private val ctx: Context, name: String, over: String, maxWidthDp: Int = 620) {
+/**
+ * [lead]: the tier that is this app's main purpose, if not its own options. Fold Taskbar leads with
+ * [Tier.LOOK] (30 Nov 2026): Access, then Look, then the rest in the usual order.
+ */
+class Screen(private val ctx: Context, name: String, over: String, maxWidthDp: Int = 620, lead: Tier? = null) {
     private val measure = ctx.px(maxWidthDp)
 
     /** Sized to the space it is given (a pane, when the main screen is split), never the whole display. */
@@ -152,7 +156,7 @@ class Screen(private val ctx: Context, name: String, over: String, maxWidthDp: I
     fun section(title: String) = column.addView(ctx.eyebrow(title))
 
     /** The settings order (see [SettingsOrder]): a section heading that also checks its place. */
-    val order = SettingsOrder.Check.of(ctx)
+    val order = SettingsOrder.Check.of(ctx, lead)
 
     private val headings = mutableListOf<View>()
 
