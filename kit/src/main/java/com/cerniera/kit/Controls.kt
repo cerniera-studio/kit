@@ -679,8 +679,14 @@ class Sheet private constructor(private val host: ViewGroup, private val scrim: 
 }
 
 /**
- * The sheet's panel, which takes a downward pull for itself: from anywhere above the body, or from
- * the body when it has nothing further up to scroll. Taps and sideways moves pass through untouched.
+ * The sheet's panel, which takes a downward pull for itself: from the handle, the title, any blank
+ * space, or the body when it has nothing further up to scroll. Taps, upward scrolls and sideways moves
+ * pass through untouched.
+ *
+ * The pull is read in dispatchTouchEvent, which sees every touch on the panel before any child does.
+ * Reading it in onInterceptTouchEvent (until 3 Dec 2026) missed pulls that began where nothing takes a
+ * touch (the title strip, padding) and lost races with the body's own scrolling, so a sheet that looked
+ * as if it pulled down often didn't.
  */
 @SuppressLint("ViewConstructor")
 private class PullPanel(c: Context, private val scrim: View, private val close: () -> Unit, private val mayPull: (Float) -> Boolean) : LinearLayout(c) {
@@ -699,49 +705,61 @@ private class PullPanel(c: Context, private val scrim: View, private val close: 
         super.onMeasure(ws, h)
     }
 
-    override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
+    /** Velocity in screen coordinates: the panel moves with the finger, so its own coordinates barely change. */
+    private fun track(e: MotionEvent) {
+        val raw = MotionEvent.obtain(e)
+        raw.setLocation(e.rawX, e.rawY)
+        vt?.addMovement(raw)
+        raw.recycle()
+    }
+
+    override fun dispatchTouchEvent(e: MotionEvent): Boolean {
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                downX = e.x; downY = e.rawY; dragging = false
+                downX = e.rawX; downY = e.rawY; dragging = false
                 allowed = mayPull(e.y)
-                vt?.recycle(); vt = VelocityTracker.obtain().also { it.addMovement(e) }
+                vt?.recycle(); vt = VelocityTracker.obtain()
+                track(e)
             }
             MotionEvent.ACTION_MOVE -> {
-                vt?.addMovement(e)
+                track(e)
+                if (dragging) {
+                    val d = e.rawY - startY
+                    // Down follows the finger; up past where it began resists, like pressing on a closed drawer
+                    translationY = if (d >= 0f) d else d / 6f
+                    scrim.alpha = (1f - translationY.coerceAtLeast(0f) / height.coerceAtLeast(1)).coerceIn(0f, 1f)
+                    return true
+                }
                 val dy = e.rawY - downY
-                if (allowed && dy > slop && dy > abs(e.x - downX)) {
+                if (allowed && dy > slop && dy > abs(e.rawX - downX)) {
                     dragging = true; startY = e.rawY
                     animate().cancel(); scrim.animate().cancel()
+                    // Whatever had the touch lets go: a pressed row un-presses, the body stops scrolling
+                    val cancel = MotionEvent.obtain(e)
+                    cancel.action = MotionEvent.ACTION_CANCEL
+                    super.dispatchTouchEvent(cancel)
+                    cancel.recycle()
                     parent?.requestDisallowInterceptTouchEvent(true)
                     return true
                 }
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { vt?.recycle(); vt = null }
-        }
-        return false
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (!dragging) return super.onTouchEvent(e)
-        vt?.addMovement(e)
-        when (e.actionMasked) {
-            MotionEvent.ACTION_MOVE -> {
-                val d = e.rawY - startY
-                // Down follows the finger; up past where it began resists, like pressing on a closed drawer
-                translationY = if (d >= 0f) d else d / 6f
-                scrim.alpha = (1f - translationY.coerceAtLeast(0f) / height.coerceAtLeast(1)).coerceIn(0f, 1f)
-            }
-            MotionEvent.ACTION_UP -> {
+            MotionEvent.ACTION_UP -> if (dragging) {
                 vt?.computeCurrentVelocity(1000)
                 val v = vt?.yVelocity ?: 0f
                 vt?.recycle(); vt = null; dragging = false
                 if (translationY > height / 3f || v > flingMin) { performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); close() }
                 else settle()
+                return true
             }
-            MotionEvent.ACTION_CANCEL -> { vt?.recycle(); vt = null; dragging = false; settle() }
+            MotionEvent.ACTION_CANCEL -> if (dragging) {
+                vt?.recycle(); vt = null; dragging = false; settle()
+                return true
+            }
         }
-        return true
+        val handled = super.dispatchTouchEvent(e)
+        if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) { vt?.recycle(); vt = null }
+        // Keep the gesture even when it began on nothing that takes a touch, so a pull from there still reaches us
+        return if (e.actionMasked == MotionEvent.ACTION_DOWN) true else handled
     }
 
     private fun settle() {
