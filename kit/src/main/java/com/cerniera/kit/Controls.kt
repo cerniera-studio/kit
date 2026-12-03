@@ -715,7 +715,6 @@ private class PullPanel(c: Context, private val scrim: View, private val close: 
     }
 
     override fun dispatchTouchEvent(e: MotionEvent): Boolean {
-        android.util.Log.d("KitPull", "act=${e.actionMasked} y=${e.y} rawY=${e.rawY} allowed=$allowed dragging=$dragging dy=${e.rawY - downY} slop=$slop ty=$translationY h=$height")
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = e.rawX; downY = e.rawY; dragging = false
