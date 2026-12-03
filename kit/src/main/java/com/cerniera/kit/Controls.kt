@@ -621,7 +621,8 @@ class Sheet private constructor(private val host: ViewGroup, private val scrim: 
             val scrim = View(a).apply { setBackgroundColor(Kit.SCRIM); alpha = 0f; isClickable = true }
             var sheetRef: Sheet? = null
             lateinit var scrollRef: ScrollView
-            val panel = PullPanel(a, scrim, { sheetRef?.dismiss() }) { y -> y < (scrollRef.top) || !scrollRef.canScrollVertically(-1) }.apply {
+            // At the top within a few pixels: a text field taking focus can nudge the body down a little
+            val panel = PullPanel(a, scrim, { sheetRef?.dismiss() }) { y -> y < (scrollRef.top) || scrollRef.scrollY <= a.px(6) }.apply {
                 orientation = LinearLayout.VERTICAL
                 background = rounded(Kit.SURFACE, a.px(28).toFloat(), Kit.HAIRLINE, a.px(1))
                 setPadding(a.px(22), 0, a.px(22), 0)
@@ -730,6 +731,8 @@ private class PullPanel(c: Context, private val scrim: View, private val close: 
                     scrim.alpha = (1f - translationY.coerceAtLeast(0f) / height.coerceAtLeast(1)).coerceIn(0f, 1f)
                     return true
                 }
+                // A body scrolled down becomes pullable once the finger has brought it back to the top
+                if (!allowed && mayPull(e.y)) { allowed = true; downX = e.rawX; downY = e.rawY }
                 val dy = e.rawY - downY
                 if (allowed && dy > slop && dy > abs(e.rawX - downX)) {
                     dragging = true; startY = e.rawY
