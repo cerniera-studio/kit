@@ -54,6 +54,14 @@ object Partenza {
 
     val COLUMNS = arrayOf("title", "starts_at", "place", "leave_by", "drive_s", "delay_s", "length_m", "buffer_min", "checked_at", "from_place")
 
+    /**
+     * Approdo (10 Dec 2026): the next event with a place, and where that place is, shared as soon as
+     * Partenza sees the event (hours before any route is asked for), so Cielo can show the weather
+     * there at the event's time. One row, or none.
+     */
+    val LANDING_URI: Uri = Uri.parse("content://$AUTHORITY/landing")
+    val LANDING_COLUMNS = arrayOf("title", "starts_at", "place", "lat", "lon")
+
     private const val JOB_CHECK = 0x50410001
     private const val JOB_CALENDAR = 0x50410002
     private const val MIN = 60_000L
@@ -104,6 +112,49 @@ object Partenza {
             )
         }
     }.getOrNull()
+
+    // ---- Approdo: where the next event is -------------------------------------------------------
+
+    /** This app's own record of the next event's place (the host's). */
+    fun storedLanding(c: Context): Landing? = prefs(c).getString("landing", null)?.let { s ->
+        runCatching {
+            val o = JSONObject(s)
+            Landing(o.getString("title"), o.getLong("start"), o.getString("where"), o.getDouble("lat"), o.getDouble("lon"))
+        }.getOrNull()
+    }
+
+    /** The next event's place, from whichever app hosts Partenza; null if none, or none is hosted. */
+    fun landing(c: Context): Landing? = runCatching {
+        if (c.packageManager.resolveContentProvider(AUTHORITY, 0) == null) return null
+        c.contentResolver.query(LANDING_URI, null, null, null, null)?.use { cur ->
+            if (!cur.moveToFirst()) null
+            else Landing(cur.getString(0) ?: "Event", cur.getLong(1), cur.getString(2).orEmpty(), cur.getDouble(3), cur.getDouble(4))
+        }
+    }.getOrNull()
+
+    private fun saveLanding(c: Context, l: Landing?) {
+        val before = prefs(c).getString("landing", null)
+        val after = l?.let {
+            JSONObject().put("title", it.title).put("start", it.start).put("where", it.where).put("lat", it.lat).put("lon", it.lon).toString()
+        }
+        prefs(c).edit().apply { if (after == null) remove("landing") else putString("landing", after) }.apply()
+        if (before != after) runCatching { c.contentResolver.notifyChange(LANDING_URI, null) }
+    }
+
+    /** Finds the event's place (cached after the first time) and shares it. Never routes. */
+    private fun land(c: Context, key: String, e: SensoEvent) {
+        val where = e.where?.trim().orEmpty()
+        val near = lastFix(c)
+        val at = place(c, key, where, near)
+        if (at == null) { saveLanding(c, null); return }
+        val l = Landing(e.title, e.start, where, at.first, at.second)
+        if (storedLanding(c) != l) log(c, "Approdo: ${e.title} ${PartenzaRules.clock(e.start, zone)} · $where shared for the weather there")
+        saveLanding(c, l)
+    }
+
+    private fun lastFix(c: Context): Fix? = prefs(c).getString("last_fix", null)?.split(",")?.let {
+        runCatching { Fix(it[0].toDouble(), it[1].toDouble(), "last known place") }.getOrNull()
+    }
 
     private fun save(c: Context, d: Departure?) {
         val before = prefs(c).getString("departure", null)
@@ -211,15 +262,18 @@ object Partenza {
         prefs(c).edit().putLong("last_check", now).apply()
         log(c, "Checking ($why)")
         val buffer = buffer(c)
-        if (!calendarAllowed(c)) { log(c, "No calendar access"); save(c, null); at(c, now + 6 * 60 * MIN); return }
+        if (!calendarAllowed(c)) { log(c, "No calendar access"); save(c, null); saveLanding(c, null); at(c, now + 6 * 60 * MIN); return }
         val event = PartenzaRules.next(events(c, now), now)
         if (event == null) {
             if (stored(c) != null || prefs(c).getString("last_none", null) != today(now)) log(c, "No event with a place in the next 24 h ($why)")
             prefs(c).edit().putString("last_none", today(now)).apply()
             save(c, null)
+            saveLanding(c, null)
             at(c, now + 6 * 60 * MIN)
             return
         }
+        // Approdo: the place is shared from the first sight of the event, long before any route
+        runCatching { land(c, key, event) }.onFailure { saveLanding(c, null) }
         val last = stored(c)?.takeIf { it.start == event.start }
         val from = PartenzaRules.watchFrom(event.start, last?.driveS, buffer)
         if (now < from && last == null) {
@@ -318,7 +372,7 @@ object Partenza {
     }
 
     /** The event's place: cached, then the phone's Geocoder, then TomTom's search near [near]. */
-    private fun place(c: Context, key: String, where: String, near: Fix): Pair<Double, Double>? {
+    private fun place(c: Context, key: String, where: String, near: Fix?): Pair<Double, Double>? {
         val p = prefs(c)
         val k = "geo_" + where.lowercase()
         p.getString(k, null)?.split(",")?.let { return it[0].toDouble() to it[1].toDouble() }
@@ -327,7 +381,7 @@ object Partenza {
             else @Suppress("DEPRECATION") Geocoder(c, java.util.Locale.UK).getFromLocationName(where, 1)?.firstOrNull()?.let { it.latitude to it.longitude }
         }.getOrNull()?.also { log(c, "Found \"$where\" with the phone's geocoder") }
             ?: runCatching {
-                val url = "https://api.tomtom.com/search/2/search/${enc(where).replace("+", "%20")}.json?key=${enc(key)}&limit=1&countrySet=GB&lat=${near.lat}&lon=${near.lon}"
+                val url = "https://api.tomtom.com/search/2/search/${enc(where).replace("+", "%20")}.json?key=${enc(key)}&limit=1&countrySet=GB" + (near?.let { "&lat=${it.lat}&lon=${it.lon}" } ?: "")
                 val r = JSONObject(get(url, "search")).getJSONArray("results")
                 if (r.length() == 0) null else r.getJSONObject(0).getJSONObject("position").let { it.getDouble("lat") to it.getDouble("lon") }
             }.getOrNull()?.also { log(c, "Found \"$where\" with TomTom search") }
@@ -356,6 +410,9 @@ object Partenza {
     }
 }
 
+/** The next event with a place, and where that place is on the map (Approdo). */
+data class Landing(val title: String, val start: Long, val where: String, val lat: Double, val lon: Double)
+
 /** Partenza's re-checks and its calendar watch. Declared in the Kit's manifest, so every host has it. */
 class PartenzaJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
@@ -381,6 +438,14 @@ class PartenzaProvider : ContentProvider() {
         val c = context ?: return null
         val caller = callingPackage
         if (caller != c.packageName && caller !in READERS) throw SecurityException("Partenza is shared only with Cerniera's apps")
+        if (uri.lastPathSegment == "landing") {
+            val out = MatrixCursor(Partenza.LANDING_COLUMNS)
+            Partenza.storedLanding(c)?.takeIf { System.currentTimeMillis() < it.start }?.let { l ->
+                out.addRow(arrayOf<Any>(l.title, l.start, l.where, l.lat, l.lon))
+            }
+            out.setNotificationUri(c.contentResolver, Partenza.LANDING_URI)
+            return out
+        }
         val out = MatrixCursor(Partenza.COLUMNS)
         val now = System.currentTimeMillis()
         Partenza.stored(c)?.takeIf { now < it.start && now - it.checkedAt <= PartenzaRules.STALE }?.let { d ->
@@ -396,6 +461,7 @@ class PartenzaProvider : ContentProvider() {
     override fun update(uri: Uri, values: ContentValues?, selection: String?, args: Array<out String>?) = 0
 
     companion object {
-        val READERS = setOf("com.fergusonconsultancy.foldtaskbar", "com.fergusonconsultancy.foldwidgets")
+        /** Cielo reads only the landing (Approdo, 10 Dec 2026): the weather at the next event's place. */
+        val READERS = setOf("com.fergusonconsultancy.foldtaskbar", "com.fergusonconsultancy.foldwidgets", "com.fergusonconsultancy.cielo")
     }
 }

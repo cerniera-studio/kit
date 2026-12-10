@@ -65,6 +65,11 @@ and pulled into every app. A change here reaches every app in its next build.
   - One app hosts it (Fold Widgets) and declares `PartenzaProvider` at `content://com.cerniera.partenza/next`
     (one row: title, starts_at, place, leave_by, drive_s, delay_s, length_m, buffer_min, checked_at,
     from_place), readable only by the family's apps. `Partenza.read(context)` reads it from any app.
+  - **Approdo** (10 Dec 2026): as soon as Partenza sees the next event with a place (hours before
+    any route), it finds the place on the map (cached, the phone's Geocoder, then TomTom's search)
+    and shares it at `content://com.cerniera.partenza/landing` (one row: title, starts_at, place,
+    lat, lon, until the event starts). Cielo reads it with `Partenza.landing(context)` to show the
+    weather there at the event's time. Cielo may read only this.
   - Senso's leaving soon times itself to leave-by when a fresh estimate (under an hour old) exists
     for the next event, and falls back to the 45-minute rule when there is none. Emulator:
     `--es event_in 60 --es event_where "Park Row" --es leave_in 20 --es drive 30`.
