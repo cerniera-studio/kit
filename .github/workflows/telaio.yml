@@ -1,0 +1,46 @@
+name: Telaio
+
+# Telaio, automatic (12 Dec 2026): every app follows Kit main without a tap. Collaudo has each Kit
+# change first; the rest follow 24 hours after it reaches Collaudo's main, or on Release from
+# Officina. Each bring-up is checked by the app's own CI on a branch and merged into main only when
+# green. Text-only Kit changes (nothing under kit/kit) rebuild nothing. Rules and tests: .github/telaio.
+# Pause: Officina disables this workflow; enabling it again picks up where it stood.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release the rest now (Collaudo has been checked on the Fold)
+        type: boolean
+        default: false
+
+# One run at a time; a run waiting behind another isn't cancelled (it may be a Release)
+concurrency:
+  group: telaio
+  cancel-in-progress: false
+
+permissions:
+  # telaio.json on the telaio-state branch; the apps are reached with TELAIO_TOKEN
+  contents: write
+
+jobs:
+  telaio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/telaio
+
+      - name: Rules
+        run: python3 -m unittest discover -s .github/telaio
+
+      - name: Bring the apps up
+        env:
+          TELAIO_TOKEN: ${{ secrets.TELAIO_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.release }}
+        run: python3 .github/telaio/telaio.py

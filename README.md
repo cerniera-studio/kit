@@ -99,3 +99,24 @@ The app's `build.gradle.kts` adds `implementation(project(":kit"))`, and its CI 
 `submodules: true`.
 
 To take a newer Kit into an app: `git submodule update --remote kit`, then commit the new pin.
+
+## Telaio: apps follow Kit main by themselves (12 Dec 2026)
+
+The Telaio workflow (`.github/workflows/telaio.yml`, rules in `.github/telaio/`) brings every app's
+`kit` pin up to Kit main without a tap, on each push to main and every 15 minutes:
+
+- **Collaudo first.** A Kit change is brought up in Collaudo; the other apps follow 24 hours after it
+  reaches Collaudo's main, or straight away on **Release** in Officina's Telaio sheet.
+- **Same safety as the tap.** Each bring-up is a branch `telaio-kit-<sha>` whose only commit moves the
+  pin; the app's CI runs there (started by hand when an app builds only on main, as Solco does); green
+  merges into main and removes the branch; red or a merge conflict stays on the branch, main untouched.
+  A red Collaudo holds every other app back.
+- **Text changes rebuild nothing.** Apps build only `kit/kit`, so a Kit change outside it, or in
+  Markdown, leaves the apps where they are, and Officina counts them as current.
+- **Never moved:** a pin holding Kit commits that aren't on Kit main, and Indagine (another owner).
+- **Pause** in Officina disables the workflow; enabling it carries on from where things stand.
+- Where everything stands is written to `telaio.json` on the `telaio-state` branch (its own history,
+  not main's), which Officina reads.
+- Needs the **TELAIO_TOKEN** secret: a fine-grained token for cerniera-studio, all repositories, with
+  Contents and Actions: Read and write. Without it the workflow says so and moves nothing.
+- Tests: `python3 -m unittest discover -s .github/telaio`.
