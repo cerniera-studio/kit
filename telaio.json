@@ -1,6 +1,103 @@
 {
- "apps": {},
- "checked": "2026-12-12T19:03:36Z",
- "problem": "The TELAIO_TOKEN secret isn't set in the Kit repo, so nothing is brought up. Add a fine-grained token for cerniera-studio with Contents and Actions: Read and write on every app.",
- "stage": "notoken"
+ "apps": {
+  "Abaco": {
+   "behind": 3,
+   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
+   "stand": "quiet",
+   "state": "current",
+   "words": "Kit main's app code: only text changes since its pin"
+  },
+  "Cielo": {
+   "behind": 3,
+   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
+   "stand": "quiet",
+   "state": "current",
+   "words": "Kit main's app code: only text changes since its pin"
+  },
+  "Collaudo": {
+   "behind": 3,
+   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
+   "stand": "quiet",
+   "state": "current",
+   "words": "Kit main's app code: only text changes since its pin"
+  },
+  "Dorso": {
+   "behind": 3,
+   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
+   "stand": "quiet",
+   "state": "current",
+   "words": "Kit main's app code: only text changes since its pin"
+  },
+  "Officina": {
+   "behind": 3,
+   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
+   "stand": "quiet",
+   "state": "current",
+   "words": "Kit main's app code: only text changes since its pin"
+  },
+  "Riserva": {
+   "behind": 3,
+   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
+   "stand": "quiet",
+   "state": "current",
+   "words": "Kit main's app code: only text changes since its pin"
+  },
+  "Solco": {
+   "behind": 40,
+   "branch": "telaio-kit-f442862",
+   "pin": "78e2b33eea9c3b9387be011b2e55c7cc67358f3b",
+   "stand": "behind",
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-f442862"
+  },
+  "fold-motion": {
+   "behind": 3,
+   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
+   "stand": "quiet",
+   "state": "current",
+   "words": "Kit main's app code: only text changes since its pin"
+  },
+  "fold-taskbar": {
+   "behind": 3,
+   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
+   "stand": "quiet",
+   "state": "current",
+   "words": "Kit main's app code: only text changes since its pin"
+  },
+  "fold-widgets": {
+   "behind": 1,
+   "pin": "fb2e52aa7d2c9e4c4ee10b178a0cdfb0019ef350",
+   "stand": "quiet",
+   "state": "current",
+   "words": "Kit main's app code: only text changes since its pin"
+  },
+  "nodo": {
+   "behind": 3,
+   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
+   "stand": "quiet",
+   "state": "current",
+   "words": "Kit main's app code: only text changes since its pin"
+  },
+  "stemma": {
+   "behind": 3,
+   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
+   "stand": "quiet",
+   "state": "current",
+   "words": "Kit main's app code: only text changes since its pin"
+  },
+  "sveglia": {
+   "behind": 3,
+   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
+   "stand": "quiet",
+   "state": "current",
+   "words": "Kit main's app code: only text changes since its pin"
+  }
+ },
+ "canary": "Collaudo",
+ "canarySince": "2026-12-11T12:27:42Z",
+ "checked": "2026-12-12T20:08:31Z",
+ "kit": "b495571e2fd491571fd89af75431582069f18973",
+ "problem": null,
+ "releaseAt": null,
+ "stage": "released"
 }
