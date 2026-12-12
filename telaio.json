@@ -1,0 +1,6 @@
+{
+ "apps": {},
+ "checked": "2026-12-12T19:03:36Z",
+ "problem": "The TELAIO_TOKEN secret isn't set in the Kit repo, so nothing is brought up. Add a fine-grained token for cerniera-studio with Contents and Actions: Read and write on every app.",
+ "stage": "notoken"
+}
