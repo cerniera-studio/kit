@@ -1,102 +1,103 @@
 {
  "apps": {
   "Abaco": {
-   "behind": 4,
+   "behind": 6,
    "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "quiet",
-   "state": "current",
-   "words": "Kit main's app code: only text changes since its pin"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   },
   "Cielo": {
-   "behind": 4,
+   "behind": 6,
    "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "quiet",
-   "state": "current",
-   "words": "Kit main's app code: only text changes since its pin"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   },
   "Collaudo": {
-   "behind": 4,
+   "behind": 6,
+   "branch": "telaio-kit-389596b",
    "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "quiet",
-   "state": "current",
-   "words": "Kit main's app code: only text changes since its pin"
+   "stand": "behind",
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-389596b"
   },
   "Dorso": {
-   "behind": 4,
+   "behind": 6,
    "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "quiet",
-   "state": "current",
-   "words": "Kit main's app code: only text changes since its pin"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   },
   "Officina": {
-   "behind": 4,
+   "behind": 6,
    "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "quiet",
-   "state": "current",
-   "words": "Kit main's app code: only text changes since its pin"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   },
   "Riserva": {
-   "behind": 4,
+   "behind": 6,
    "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "quiet",
-   "state": "current",
-   "words": "Kit main's app code: only text changes since its pin"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   },
   "Solco": {
-   "behind": 4,
+   "behind": 6,
    "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "quiet",
-   "state": "current",
-   "words": "Kit main's app code: only text changes since its pin"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   },
   "fold-motion": {
-   "behind": 4,
+   "behind": 6,
    "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "quiet",
-   "state": "current",
-   "words": "Kit main's app code: only text changes since its pin"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   },
   "fold-taskbar": {
-   "behind": 4,
+   "behind": 6,
    "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "quiet",
-   "state": "current",
-   "words": "Kit main's app code: only text changes since its pin"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   },
   "fold-widgets": {
-   "behind": 4,
+   "behind": 6,
    "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "quiet",
-   "state": "current",
-   "words": "Kit main's app code: only text changes since its pin"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   },
   "nodo": {
-   "behind": 4,
+   "behind": 6,
    "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "quiet",
-   "state": "current",
-   "words": "Kit main's app code: only text changes since its pin"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   },
   "stemma": {
-   "behind": 4,
+   "behind": 6,
    "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "quiet",
-   "state": "current",
-   "words": "Kit main's app code: only text changes since its pin"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   },
   "sveglia": {
-   "behind": 4,
+   "behind": 6,
    "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "quiet",
-   "state": "current",
-   "words": "Kit main's app code: only text changes since its pin"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   }
  },
  "canary": "Collaudo",
- "canarySince": "2026-12-11T12:27:43Z",
- "checked": "2026-12-13T16:07:36Z",
- "kit": "01da522dea24d5a704646fae3f574369c007a1fb",
+ "canarySince": "2026-12-11T12:27:42Z",
+ "checked": "2026-12-13T20:31:17Z",
+ "kit": "389596b834bf98120dcc25a365e3f9055818f829",
  "problem": null,
  "releaseAt": null,
- "stage": "released"
+ "stage": "testing"
 }
