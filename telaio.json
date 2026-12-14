@@ -30,10 +30,11 @@
   },
   "Officina": {
    "behind": 6,
+   "branch": "telaio-kit-389596b",
    "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-389596b"
   },
   "Riserva": {
    "behind": 0,
@@ -43,12 +44,11 @@
    "words": "On Kit main"
   },
   "Solco": {
-   "behind": 6,
-   "branch": "telaio-kit-389596b",
-   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "behind",
-   "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-389596b"
+   "behind": 0,
+   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "fold-motion": {
    "behind": 0,
@@ -73,10 +73,11 @@
   },
   "nodo": {
    "behind": 6,
+   "branch": "telaio-kit-389596b",
    "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-389596b"
   },
   "stemma": {
    "behind": 0,
@@ -94,10 +95,10 @@
   }
  },
  "canary": "Collaudo",
- "canarySince": "2026-12-13T20:31:16Z",
- "checked": "2026-12-14T11:04:48Z",
+ "canarySince": "2026-12-13T20:31:17Z",
+ "checked": "2026-12-14T13:40:28Z",
  "kit": "389596b834bf98120dcc25a365e3f9055818f829",
  "problem": null,
- "releaseAt": "2026-12-14T20:31:16Z",
- "stage": "waiting"
+ "releaseAt": null,
+ "stage": "released"
 }
