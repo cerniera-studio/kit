@@ -1,33 +1,32 @@
 {
  "apps": {
   "Abaco": {
-   "behind": 6,
-   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 0,
+   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "Cielo": {
-   "behind": 6,
-   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 0,
+   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "Collaudo": {
-   "behind": 6,
-   "branch": "telaio-kit-389596b",
-   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "behind",
-   "state": "landed",
-   "words": "Brought up to 389596b: on main, main's build follows"
+   "behind": 0,
+   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "Dorso": {
-   "behind": 6,
-   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 0,
+   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "Officina": {
    "behind": 6,
@@ -37,39 +36,40 @@
    "words": "Waiting for Collaudo to have it first"
   },
   "Riserva": {
-   "behind": 6,
-   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 0,
+   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "Solco": {
    "behind": 6,
+   "branch": "telaio-kit-389596b",
    "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-389596b"
   },
   "fold-motion": {
-   "behind": 6,
-   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 0,
+   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "fold-taskbar": {
-   "behind": 6,
-   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 0,
+   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "fold-widgets": {
-   "behind": 6,
-   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 0,
+   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "nodo": {
    "behind": 6,
@@ -79,25 +79,25 @@
    "words": "Waiting for Collaudo to have it first"
   },
   "stemma": {
-   "behind": 6,
-   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 0,
+   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "sveglia": {
-   "behind": 6,
-   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 0,
+   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   }
  },
  "canary": "Collaudo",
- "canarySince": "2026-12-11T12:27:39Z",
- "checked": "2026-12-13T23:43:39Z",
+ "canarySince": "2026-12-13T20:31:16Z",
+ "checked": "2026-12-14T11:04:48Z",
  "kit": "389596b834bf98120dcc25a365e3f9055818f829",
  "problem": null,
- "releaseAt": null,
- "stage": "testing"
+ "releaseAt": "2026-12-14T20:31:16Z",
+ "stage": "waiting"
 }
