@@ -33,8 +33,8 @@
    "branch": "telaio-kit-389596b",
    "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
    "stand": "behind",
-   "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-389596b"
+   "state": "landed",
+   "words": "Brought up to 389596b: on main, main's build follows"
   },
   "Riserva": {
    "behind": 0,
@@ -76,8 +76,8 @@
    "branch": "telaio-kit-389596b",
    "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
    "stand": "behind",
-   "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-389596b"
+   "state": "landed",
+   "words": "Brought up to 389596b: on main, main's build follows"
   },
   "stemma": {
    "behind": 0,
@@ -96,7 +96,7 @@
  },
  "canary": "Collaudo",
  "canarySince": "2026-12-13T20:31:17Z",
- "checked": "2026-12-14T13:40:28Z",
+ "checked": "2026-12-15T08:36:59Z",
  "kit": "389596b834bf98120dcc25a365e3f9055818f829",
  "problem": null,
  "releaseAt": null,
