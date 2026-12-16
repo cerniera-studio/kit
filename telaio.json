@@ -29,12 +29,11 @@
    "words": "On Kit main"
   },
   "Officina": {
-   "behind": 6,
-   "branch": "telaio-kit-389596b",
-   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "behind",
-   "state": "landed",
-   "words": "Brought up to 389596b: on main, main's build follows"
+   "behind": 0,
+   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "Riserva": {
    "behind": 0,
@@ -72,12 +71,11 @@
    "words": "On Kit main"
   },
   "nodo": {
-   "behind": 6,
-   "branch": "telaio-kit-389596b",
-   "pin": "f442862e5fe6d2c8461c67c8bda7e005430046df",
-   "stand": "behind",
-   "state": "landed",
-   "words": "Brought up to 389596b: on main, main's build follows"
+   "behind": 0,
+   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "stemma": {
    "behind": 0,
@@ -95,8 +93,8 @@
   }
  },
  "canary": "Collaudo",
- "canarySince": "2026-12-13T20:31:17Z",
- "checked": "2026-12-15T08:36:59Z",
+ "canarySince": "2026-12-13T20:31:19Z",
+ "checked": "2026-12-16T03:57:25Z",
  "kit": "389596b834bf98120dcc25a365e3f9055818f829",
  "problem": null,
  "releaseAt": null,
