@@ -93,8 +93,8 @@
   }
  },
  "canary": "Collaudo",
- "canarySince": "2026-12-13T20:31:20Z",
- "checked": "2026-12-23T02:53:58Z",
+ "canarySince": "2026-12-13T20:31:19Z",
+ "checked": "2026-12-23T09:50:40Z",
  "kit": "389596b834bf98120dcc25a365e3f9055818f829",
  "problem": null,
  "releaseAt": null,
