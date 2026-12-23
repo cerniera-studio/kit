@@ -37,6 +37,11 @@ class SpecTest {
         assertEquals(20f, Spec(480f, 560f, 1.5f).pad * 1.5f, 0.01f)
     }
 
+    /** A title's line is never taller than the room it is given. */
+    @Test fun aTitleKeepsToItsRoom() {
+        assertTrue(Grammar.stands(14.5f, 14.5f * Grammar.LEAD)); assertTrue(!Grammar.stands(32f, 20f))
+    }
+
     /** The Kit's grammar gives every follower the same margin. */
     @Test fun theGrammarsInsetIsTheSame() {
         for (w in 60..600 step 9) for (h in 60..600 step 9) assertEquals(Spec.inset(w.toFloat(), h.toFloat()), Grammar.inset(w.toFloat(), h.toFloat()), 0f)

@@ -168,6 +168,8 @@ object Grammar {
               largest: Float = TITLE.first(), smallest: Float = 14.5f): Title {
         val sizes = TITLE.filter { it <= largest && it >= smallest }.map { it * k }
         for (size in sizes) {
+            // One line taller than the room had counted as fitting, and stood over what was above it (24 Dec 2026)
+            if (!stands(size, room)) continue
             val p = paint(c, size, colour, 600)
             val most = (room / (size * LEAD)).toInt().coerceIn(1, lines)
             if (fitsWhole(s, p, width, most)) return Title(p, wrap(s, p, width, most))
@@ -175,6 +177,9 @@ object Grammar {
         val p = paint(c, sizes.last(), colour, 600)
         return Title(p, wrap(s, p, width, (room / (p.textSize * LEAD)).toInt().coerceIn(1, lines)))
     }
+
+    /** Whether a single line of a title at [size] stands in [room]. */
+    internal fun stands(size: Float, room: Float) = size * LEAD <= room + 0.5f
 
     /** The label that opens a widget (rule 5), its capitals' top at [top]. Returns where the next block may begin. */
     fun eyebrow(c: Context, cv: Canvas, s: Surface, text: String, x: Float, top: Float, width: Float, k: Float): Float {
