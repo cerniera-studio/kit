@@ -28,7 +28,9 @@ class CorniceRulesTest {
 
     @Test fun `the marker names the widget and the size on show`() {
         assertEquals("42 255x164", CorniceRules.tag(42, 255.4f, 163.6f))
-        assertEquals(42 to "255x164", CorniceRules.untag("42 255x164"))
+        assertEquals(CorniceRules.Tag(42, "255x164"), CorniceRules.untag("42 255x164"))
+        assertEquals(CorniceRules.Tag(42, "255x164", 3), CorniceRules.untag(CorniceRules.tag(42, 255f, 164f, 3)))
+        assertEquals("row_face#3", CorniceRules.inRow("row_face", 3)); assertEquals("face", CorniceRules.inRow("face", -1))
         for (s in listOf(null, "", "Weather", "Nodo. Pay the gas bill, Today 18:00.", "42", "42 255x")) assertNull(CorniceRules.untag(s))
     }
 

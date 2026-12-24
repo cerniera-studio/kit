@@ -36,8 +36,16 @@ object CorniceRules {
     /** What the picture's marker carries, so the size on show is known and never guessed: "42 255x164". */
     fun tag(id: Int, w: Float, h: Float) = "$id ${key(w, h)}"
     fun key(w: Float, h: Float) = "${Math.round(w)}x${Math.round(h)}"
-    private val TAG = Regex("""(\d+) (\d+x\d+)""")
-    fun untag(s: String?): Pair<Int, String>? = s?.let { TAG.matchEntire(it) }?.let { m -> m.groupValues[1].toIntOrNull()?.let { it to m.groupValues[2] } }
+    /** A row of a scrolling list is a picture of its own, marked with its place in the list: "42 255x164 #3". */
+    fun tag(id: Int, w: Float, h: Float, row: Int) = "${tag(id, w, h)} #$row"
+
+    data class Tag(val id: Int, val size: String, val row: Int = -1)
+    private val TAG = Regex("""(\d+) (\d+x\d+)(?: #(\d+))?""")
+    fun untag(s: String?): Tag? = s?.let { TAG.matchEntire(it) }?.let { m ->
+        m.groupValues[1].toIntOrNull()?.let { Tag(it, m.groupValues[2], m.groupValues[3].toIntOrNull() ?: -1) }
+    }
+    /** What a row's part is called, so each row of a list is told from the next: "row_face#3". */
+    fun inRow(view: String, row: Int) = if (row < 0) view else "$view#$row"
 
     // ---- Written down ------------------------------------------------------------------------
 

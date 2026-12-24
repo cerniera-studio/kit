@@ -62,13 +62,33 @@ object Cornice {
         runCatching {
             val dir = dir(c)
             sweep(c)
-            val f = File(dir, "$id-${CorniceRules.key(size.width, size.height)}.txt")
-            // Written beside and moved into place, so a reader never finds half of it
-            val tmp = File(dir, f.name + "." + Thread.currentThread().id)
-            tmp.writeText(CorniceRules.write(CorniceRules.Said(id, title, System.currentTimeMillis(), parts.toList())))
-            if (!tmp.renameTo(f)) tmp.delete()
+            put(File(dir, "$id-${CorniceRules.key(size.width, size.height)}.txt"), CorniceRules.Said(id, title, System.currentTimeMillis(), parts.toList()))
             rv.setContentDescription(R.id.cornice, CorniceRules.tag(id, size.width, size.height))
         }.onFailure { Log.w("Cerniera", "cornice: widget $id", it) }
+    }
+
+    /** The same for row [index] of a widget's scrolling list, a picture of its own. The row's layout includes cornice.xml too. */
+    fun row(c: Context, rv: RemoteViews, id: Int, size: SizeF, index: Int, part: CorniceRules.Part) {
+        if (!on(c)) return
+        runCatching {
+            put(File(dir(c), "$id-${CorniceRules.key(size.width, size.height)}-$index.txt"),
+                CorniceRules.Said(id, "", System.currentTimeMillis(), listOf(part.copy(view = CorniceRules.inRow(part.view, index)))))
+            rv.setContentDescription(R.id.cornice, CorniceRules.tag(id, size.width, size.height, index))
+        }.onFailure { Log.w("Cerniera", "cornice: widget $id row $index", it) }
+    }
+
+    /** The list of widget [id] at [size] is read afresh and will hold [count] rows: what later ones said is thrown away. */
+    fun rows(c: Context, id: Int, size: SizeF, count: Int) {
+        if (!on(c)) return
+        val lead = "$id-${CorniceRules.key(size.width, size.height)}-"
+        runCatching { dir(c).listFiles()?.filter { it.name.startsWith(lead) && (it.name.removePrefix(lead).substringBefore('.').toIntOrNull() ?: 0) >= count }?.forEach { it.delete() } }
+    }
+
+    /** Written beside and moved into place, so a reader never finds half of it. */
+    private fun put(f: File, s: CorniceRules.Said) {
+        val tmp = File(f.parentFile, f.name + "." + Thread.currentThread().id)
+        tmp.writeText(CorniceRules.write(s))
+        if (!tmp.renameTo(f)) tmp.delete()
     }
 
     /** The part of a picture between [top] and [bottom] px that is shown as a picture of its own: its words, from its own top. */
@@ -83,8 +103,14 @@ object Cornice {
 
     private fun dir(c: Context) = File(c.noBackupFilesDir, "cornice").apply { mkdirs() }
 
-    internal fun said(c: Context, id: Int, size: String): String? =
-        if (!Regex("""\d+x\d+""").matches(size)) null else runCatching { File(dir(c), "$id-$size.txt").takeIf { it.exists() }?.readText() }.getOrNull()
+    /** What widget [id] said at [size], its list's rows after it. */
+    internal fun said(c: Context, id: Int, size: String): String? {
+        if (!Regex("""\d+x\d+""").matches(size)) return null
+        val whole = runCatching { File(dir(c), "$id-$size.txt").takeIf { it.exists() }?.readText() }.getOrNull()?.let { CorniceRules.read(it) } ?: return null
+        val rows = dir(c).listFiles()?.filter { it.name.startsWith("$id-$size-") && it.name.endsWith(".txt") }.orEmpty()
+            .mapNotNull { f -> runCatching { CorniceRules.read(f.readText()) }.getOrNull() }.flatMap { it.parts }
+        return CorniceRules.write(whole.copy(parts = whole.parts + rows))
+    }
 
     /** Every widget of this app a launcher holds: its id and the name it has in the picker. */
     internal fun placed(c: Context): List<Pair<Int, String>> {
