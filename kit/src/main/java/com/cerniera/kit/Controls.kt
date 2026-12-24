@@ -600,7 +600,9 @@ fun Context.field(hint: String, value: String = "", numeric: Boolean = false, de
  */
 class Sheet private constructor(private val host: ViewGroup, private val scrim: View, private val panel: LinearLayout, val body: LinearLayout, private val onClose: (() -> Unit)?) {
 
-    private var closing = false
+    /** Lowered, or on its way down: an Activity redrawn at that moment has nothing to put back. */
+    var closing = false
+        private set
 
     fun dismiss() {
         if (closing) return
@@ -680,9 +682,18 @@ class Sheet private constructor(private val host: ViewGroup, private val scrim: 
 }
 
 /**
+ * A control turned up and down, such as a time drum. A touch that lands on one belongs to it until it
+ * lifts, so rolling it down inside a [Sheet] doesn't pull the sheet closed.
+ *
+ * Asked for by name rather than read from requestDisallowInterceptTouchEvent, which sideways controls
+ * ([Slider]) and scrolling bodies call too: those still let a downward pull lower the sheet.
+ */
+interface HoldsDrag
+
+/**
  * The sheet's panel, which takes a downward pull for itself: from the handle, the title, any blank
  * space, or the body when it has nothing further up to scroll. Taps, upward scrolls and sideways moves
- * pass through untouched.
+ * pass through untouched, and so does everything that lands on a control that [HoldsDrag].
  *
  * The pull is read in dispatchTouchEvent, which sees every touch on the panel before any child does.
  * Reading it in onInterceptTouchEvent (until 3 Dec 2026) missed pulls that began where nothing takes a
@@ -697,6 +708,8 @@ private class PullPanel(c: Context, private val scrim: View, private val close: 
     private var downY = 0f
     private var startY = 0f
     private var allowed = false
+    /** The finger landed on a [HoldsDrag] control: no pull until it lifts. */
+    private var held = false
     private var dragging = false
     private var vt: VelocityTracker? = null
     private val widest = c.px(620)
@@ -718,7 +731,8 @@ private class PullPanel(c: Context, private val scrim: View, private val close: 
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = e.rawX; downY = e.rawY; dragging = false
-                allowed = mayPull(e.y)
+                held = holds(this, e.x, e.y)
+                allowed = !held && mayPull(e.y)
                 vt?.recycle(); vt = VelocityTracker.obtain()
                 track(e)
             }
@@ -732,7 +746,7 @@ private class PullPanel(c: Context, private val scrim: View, private val close: 
                     return true
                 }
                 // A body scrolled down becomes pullable once the finger has brought it back to the top
-                if (!allowed && mayPull(e.y)) { allowed = true; downX = e.rawX; downY = e.rawY }
+                if (!held && !allowed && mayPull(e.y)) { allowed = true; downX = e.rawX; downY = e.rawY }
                 val dy = e.rawY - downY
                 if (allowed && dy > slop && dy > abs(e.rawX - downX)) {
                     dragging = true; startY = e.rawY
@@ -763,6 +777,19 @@ private class PullPanel(c: Context, private val scrim: View, private val close: 
         if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) { vt?.recycle(); vt = null }
         // Keep the gesture even when it began on nothing that takes a touch, so a pull from there still reaches us
         return if (e.actionMasked == MotionEvent.ACTION_DOWN) true else handled
+    }
+
+    /** Whether a [HoldsDrag] control in [g] lies under the point, given in [g]'s own coordinates. */
+    private fun holds(g: ViewGroup, x: Float, y: Float): Boolean {
+        for (i in g.childCount - 1 downTo 0) {
+            val v = g.getChildAt(i)
+            if (v.visibility != View.VISIBLE) continue
+            val vx = x + g.scrollX - v.left - v.translationX
+            val vy = y + g.scrollY - v.top - v.translationY
+            if (vx < 0f || vy < 0f || vx >= v.width || vy >= v.height) continue
+            if (v is HoldsDrag || (v is ViewGroup && holds(v, vx, vy))) return true
+        }
+        return false
     }
 
     private fun settle() {
