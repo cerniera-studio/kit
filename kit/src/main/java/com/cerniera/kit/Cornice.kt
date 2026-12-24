@@ -12,8 +12,10 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.Matrix
 import android.net.Uri
 import android.os.Binder
+import android.text.Layout
 import android.util.Log
 import android.util.SizeF
 import android.widget.RemoteViews
@@ -45,6 +47,19 @@ object Cornice {
 
     /** A canvas on [b] that notes every word drawn on it. Otherwise as any other. */
     fun canvas(b: Bitmap): Canvas = Noting(b).also { synchronized(noted) { noted[b] = it } }
+
+    /**
+     * [l] is [s] laid out with an ellipsis at the end of its last line, by Android itself: what each line it cut was
+     * made from, so the canvas knows when it is drawn. Returns [l].
+     */
+    fun <T : Layout> laid(l: T, s: CharSequence): T {
+        for (i in 0 until l.lineCount) if (l.getEllipsisCount(i) > 0) {
+            val from = l.getLineStart(i); val rest = s.substring(from.coerceAtMost(s.length))
+            val kept = rest.take(l.getEllipsisStart(i)).trimEnd() + "…"
+            CorniceRules.shortened(s.toString(), kept, mid = CorniceRules.broken(rest, kept))
+        }
+        return l
+    }
 
     /** The words noted on [b], in its pixels. */
     fun words(b: Bitmap): List<CorniceRules.Word> = synchronized(noted) { noted[b] }?.words?.toList().orEmpty()
@@ -138,19 +153,45 @@ object Cornice {
         val words = ArrayList<CorniceRules.Word>()
         private val ink = Rect(); private val clip = Rect()
 
-        private fun note(text: String, x: Float, y: Float, p: Paint) {
+        private fun note(said: String, x: Float, y: Float, p: Paint) {
+            // Android fills the room its own ellipsis leaves with a character of no width
+            val text = said.replace("\uFEFF", "").trimEnd()
             if (text.isBlank() || p.alpha < 13) return
             p.getTextBounds(text, 0, text.length, ink)
             if (ink.isEmpty) return
             val dx = when (p.textAlign) { Paint.Align.CENTER -> p.measureText(text) / 2; Paint.Align.RIGHT -> p.measureText(text); else -> 0f }
             @Suppress("DEPRECATION") val m = matrix
             val r = RectF(ink).apply { offset(x - dx, y) }.also { m.mapRect(it) }
-            val through = RectF(0f, 0f, bmp.width.toFloat(), bmp.height.toFloat())
-            val s = RectF(r)
-            val some = getClipBounds(clip) && through.intersect(RectF(clip).also { m.mapRect(it) }) && s.intersect(through)
-            if (!some) s.set(r.left, r.top, r.left, r.top)
+            val s = let(RectF(r), m)
             val was = CorniceRules.before(text)
             CorniceRules.add(words, CorniceRules.Word(text, r.left, r.top, r.right, r.bottom, s.left, s.top, s.right, s.bottom, was?.first, was?.second ?: false), 2.5f)
+        }
+
+        /** As much of [r], in the picture's pixels, as the clip and the picture's edge let through. */
+        private fun let(r: RectF, m: Matrix): RectF {
+            val through = RectF(0f, 0f, bmp.width.toFloat(), bmp.height.toFloat()); val l = r.left; val t = r.top
+            val some = getClipBounds(clip) && through.intersect(RectF(clip).also { m.mapRect(it) }) && r.intersect(through)
+            if (!some) r.set(l, t, l, t)
+            return r
+        }
+
+        /** A picture with words of its own (a book's jacket), drawn whole into [to]: its words come with it. */
+        private fun carry(b: Bitmap, to: RectF) {
+            val own = Cornice.words(b)
+            if (own.isEmpty() || b === bmp) return
+            @Suppress("DEPRECATION") val m = matrix
+            val kx = to.width() / b.width; val ky = to.height() / b.height
+            fun put(l: Float, t: Float, r: Float, bt: Float) = RectF(to.left + l * kx, to.top + t * ky, to.left + r * kx, to.top + bt * ky).also { m.mapRect(it) }
+            for (w in own) {
+                val r = put(w.l, w.t, w.r, w.b); val s = let(put(w.sl, w.st, w.sr, w.sb), m)
+                CorniceRules.add(words, w.copy(l = r.left, t = r.top, r = r.right, b = r.bottom, sl = s.left, st = s.top, sr = s.right, sb = s.bottom, art = true), 2.5f)
+            }
+        }
+
+        override fun drawBitmap(bitmap: Bitmap, src: Rect?, dst: RectF, paint: Paint?) { if (src == null) carry(bitmap, dst); super.drawBitmap(bitmap, src, dst, paint) }
+        override fun drawBitmap(bitmap: Bitmap, src: Rect?, dst: Rect, paint: Paint?) { if (src == null) carry(bitmap, RectF(dst)); super.drawBitmap(bitmap, src, dst, paint) }
+        override fun drawBitmap(bitmap: Bitmap, left: Float, top: Float, paint: Paint?) {
+            carry(bitmap, RectF(left, top, left + bitmap.width, top + bitmap.height)); super.drawBitmap(bitmap, left, top, paint)
         }
 
         override fun drawText(text: String, x: Float, y: Float, paint: Paint) { note(text, x, y, paint); super.drawText(text, x, y, paint) }

@@ -16,6 +16,19 @@ class CorniceRulesTest {
         assertEquals(s, CorniceRules.read(CorniceRules.write(s)))
     }
 
+    @Test fun `a word broken on a book's jacket is both`() {
+        for (mid in listOf(true, false)) for (art in listOf(true, false)) {
+            val s = CorniceRules.Said(1, "Dorso", 0L, listOf(CorniceRules.Part("face", 1, 1, 1f, CorniceRules.Fit.CENTER, listOf(word("a").copy(mid = mid, art = art)))))
+            assertEquals(s, CorniceRules.read(CorniceRules.write(s)))
+        }
+    }
+
+    @Test fun `a title's own shadow is no second title`() {
+        val l = ArrayList<CorniceRules.Word>()
+        CorniceRules.add(l, CorniceRules.Word("LUNA", 0f, 0f, 200f, 60f), 2f); CorniceRules.add(l, CorniceRules.Word("LUNA", 9f, 7f, 209f, 67f), 2f)
+        assertEquals(1, l.size)
+    }
+
     @Test fun `tabs, new lines and slashes in a title survive`() {
         val s = CorniceRules.Said(1, "a\tb", 0L, listOf(CorniceRules.Part("face", 1, 1, 1f, CorniceRules.Fit.START, listOf(word("one\ttwo\nthree \\t four").copy(full = "-")))))
         assertEquals(s, CorniceRules.read(CorniceRules.write(s)))

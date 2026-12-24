@@ -21,11 +21,12 @@ object CorniceRules {
     /**
      * One run of words as it was drawn, in the picture's own pixels. [l] to [b] is the ink itself, not the line's
      * height. [sl] to [sb] is the part of it the canvas let through: smaller where a clip or the picture's edge cut it.
-     * [full] is what the words were before they were shortened to fit, and [mid] whether that broke a word.
+     * [full] is what the words were before they were shortened to fit, and [mid] whether that broke a word. [art]: on
+     * something pictured in the widget (the title on a book's jacket), where words may be laid over one another by design.
      */
     data class Word(val text: String, val l: Float, val t: Float, val r: Float, val b: Float,
                     val sl: Float = l, val st: Float = t, val sr: Float = r, val sb: Float = b,
-                    val full: String? = null, val mid: Boolean = false)
+                    val full: String? = null, val mid: Boolean = false, val art: Boolean = false)
 
     /** One picture of a widget: the name of the view showing it, its size in px, the px it was drawn at per dp, and its words. */
     data class Part(val view: String, val w: Int, val h: Int, val density: Float, val fit: Fit, val words: List<Word>)
@@ -64,7 +65,7 @@ object CorniceRules {
         append("widget\t${s.id}\t${s.at}\t${esc(s.title)}\n")
         for (p in s.parts) {
             append("part\t${esc(p.view)}\t${p.w}\t${p.h}\t${p.density}\t${p.fit.name}\n")
-            for (w in p.words) append("word\t${w.l}\t${w.t}\t${w.r}\t${w.b}\t${w.sl}\t${w.st}\t${w.sr}\t${w.sb}\t${if (w.mid) 1 else 0}\t${esc(w.text)}\t${if (w.full == null) "-" else "+" + esc(w.full)}\n")
+            for (w in p.words) append("word\t${w.l}\t${w.t}\t${w.r}\t${w.b}\t${w.sl}\t${w.st}\t${w.sr}\t${w.sb}\t${(if (w.mid) 1 else 0) + (if (w.art) 2 else 0)}\t${esc(w.text)}\t${if (w.full == null) "-" else "+" + esc(w.full)}\n")
         }
     }
 
@@ -79,7 +80,7 @@ object CorniceRules {
                     "widget" -> { id = f[1].toInt(); at = f[2].toLong(); title = unesc(f[3]) }
                     "part" -> parts += Open(unesc(f[1]), f[2].toInt(), f[3].toInt(), f[4].toFloat(), Fit.valueOf(f[5]))
                     "word" -> parts.lastOrNull()?.words?.add(Word(unesc(f[10]), f[1].toFloat(), f[2].toFloat(), f[3].toFloat(), f[4].toFloat(),
-                        f[5].toFloat(), f[6].toFloat(), f[7].toFloat(), f[8].toFloat(), f[11].takeIf { it.startsWith("+") }?.let { unesc(it.drop(1)) }, f[9] == "1"))
+                        f[5].toFloat(), f[6].toFloat(), f[7].toFloat(), f[8].toFloat(), f[11].takeIf { it.startsWith("+") }?.let { unesc(it.drop(1)) }, f[9].toInt() and 1 != 0, f[9].toInt() and 2 != 0))
                 }
             }
         }
@@ -118,7 +119,12 @@ object CorniceRules {
      * colours through two clips) are one word, showing wherever either pass shows.
      */
     fun add(words: MutableList<Word>, w: Word, near: Float) {
-        val i = words.indexOfLast { it.text == w.text && Math.abs(it.l - w.l) <= near && Math.abs(it.t - w.t) <= near && Math.abs(it.r - w.r) <= near && Math.abs(it.b - w.b) <= near }
+        fun over(o: Word): Boolean {
+            val x = minOf(o.r, w.r) - maxOf(o.l, w.l); val y = minOf(o.b, w.b) - maxOf(o.t, w.t)
+            return x > 0 && y > 0 && x * y > 0.6f * minOf((o.r - o.l) * (o.b - o.t), (w.r - w.l) * (w.b - w.t))
+        }
+        // A shadow or a relief may stand a few pixels off, so mostly over itself is enough
+        val i = words.indexOfLast { it.text == w.text && (over(it) || Math.abs(it.l - w.l) <= near && Math.abs(it.t - w.t) <= near && Math.abs(it.r - w.r) <= near && Math.abs(it.b - w.b) <= near) }
         if (i < 0) { words += w; return }
         val o = words[i]
         val none = o.sr <= o.sl || o.sb <= o.st
