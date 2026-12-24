@@ -1,104 +1,103 @@
 {
  "apps": {
   "Abaco": {
-   "behind": 0,
+   "behind": 2,
    "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   },
   "Cielo": {
-   "behind": 4,
-   "branch": "telaio-kit-b8e04f1",
+   "behind": 6,
    "pin": "389596b834bf98120dcc25a365e3f9055818f829",
    "stand": "behind",
-   "state": "red",
-   "words": "A run failed on telaio-kit-b8e04f1, so the Kit change is left there. Main is unchanged."
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   },
   "Collaudo": {
-   "behind": 0,
+   "behind": 2,
+   "branch": "telaio-kit-f38f77a",
    "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-f38f77a"
   },
   "Dorso": {
-   "behind": 1,
+   "behind": 3,
    "pin": "72ce5cc9adde87bff922bf607bba17f901afb104",
-   "stand": "quiet",
-   "state": "current",
-   "words": "Kit main's app code: only text changes since its pin"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   },
   "Officina": {
-   "behind": 0,
+   "behind": 2,
    "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   },
   "Riserva": {
-   "behind": 1,
+   "behind": 3,
    "pin": "72ce5cc9adde87bff922bf607bba17f901afb104",
-   "stand": "quiet",
-   "state": "current",
-   "words": "Kit main's app code: only text changes since its pin"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   },
   "Solco": {
-   "behind": 0,
+   "behind": 2,
    "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   },
   "fold-motion": {
-   "behind": 0,
+   "behind": 2,
    "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   },
   "fold-taskbar": {
-   "behind": 4,
-   "branch": "telaio-kit-b8e04f1",
+   "behind": 6,
    "pin": "389596b834bf98120dcc25a365e3f9055818f829",
    "stand": "behind",
-   "state": "red",
-   "words": "A run failed on telaio-kit-b8e04f1, so the Kit change is left there. Main is unchanged."
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   },
   "fold-widgets": {
-   "behind": 1,
-   "pin": "72ce5cc9adde87bff922bf607bba17f901afb104",
-   "stand": "quiet",
+   "behind": 0,
+   "pin": "f38f77a51954c1c7db07dde2fd7bf3f1e036618f",
+   "stand": "current",
    "state": "current",
-   "words": "Kit main's app code: only text changes since its pin"
+   "words": "On Kit main"
   },
   "nodo": {
-   "behind": 1,
+   "behind": 3,
    "pin": "72ce5cc9adde87bff922bf607bba17f901afb104",
-   "stand": "quiet",
-   "state": "current",
-   "words": "Kit main's app code: only text changes since its pin"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   },
   "stemma": {
-   "behind": 0,
+   "behind": 2,
    "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   },
   "sveglia": {
-   "behind": 0,
+   "behind": 2,
    "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to have it first"
   }
  },
  "canary": "Collaudo",
- "canarySince": "2026-12-24T01:37:05Z",
- "checked": "2026-12-24T11:41:40Z",
- "kit": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
+ "canarySince": "2026-12-24T01:37:07Z",
+ "checked": "2026-12-24T13:33:27Z",
+ "kit": "f38f77a51954c1c7db07dde2fd7bf3f1e036618f",
  "problem": null,
  "releaseAt": null,
- "stage": "released"
+ "stage": "testing"
 }
