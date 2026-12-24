@@ -2,10 +2,11 @@
  "apps": {
   "Abaco": {
    "behind": 4,
+   "branch": "telaio-kit-defc3a8",
    "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "state": "landed",
+   "words": "Brought up to defc3a8: on main, main's build follows"
   },
   "Cielo": {
    "behind": 8,
@@ -15,19 +16,19 @@
    "words": "Waiting for Collaudo to have it first"
   },
   "Collaudo": {
-   "behind": 4,
-   "branch": "telaio-kit-f38f77a",
-   "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
-   "stand": "behind",
-   "state": "landing",
-   "words": "Green on telaio-kit-f38f77a: merging into main"
-  },
-  "Dorso": {
    "behind": 2,
+   "branch": "telaio-kit-defc3a8",
    "pin": "f38f77a51954c1c7db07dde2fd7bf3f1e036618f",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-defc3a8"
+  },
+  "Dorso": {
+   "behind": 0,
+   "pin": "defc3a88051456dde5f1e602963a3dfc53928d31",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "Officina": {
    "behind": 4,
@@ -37,11 +38,11 @@
    "words": "Waiting for Collaudo to have it first"
   },
   "Riserva": {
-   "behind": 2,
-   "pin": "f38f77a51954c1c7db07dde2fd7bf3f1e036618f",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 0,
+   "pin": "defc3a88051456dde5f1e602963a3dfc53928d31",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "Solco": {
    "behind": 4,
@@ -72,11 +73,11 @@
    "words": "On Kit main"
   },
   "nodo": {
-   "behind": 2,
-   "pin": "f38f77a51954c1c7db07dde2fd7bf3f1e036618f",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 0,
+   "pin": "defc3a88051456dde5f1e602963a3dfc53928d31",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "stemma": {
    "behind": 4,
@@ -94,8 +95,8 @@
   }
  },
  "canary": "Collaudo",
- "canarySince": "2026-12-24T01:37:06Z",
- "checked": "2026-12-24T14:40:39Z",
+ "canarySince": "2026-12-24T13:33:25Z",
+ "checked": "2026-12-24T16:39:34Z",
  "kit": "defc3a88051456dde5f1e602963a3dfc53928d31",
  "problem": null,
  "releaseAt": null,
