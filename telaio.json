@@ -1,26 +1,26 @@
 {
  "apps": {
   "Abaco": {
-   "behind": 4,
-   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 0,
+   "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "Cielo": {
-   "behind": 4,
-   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
-  },
-  "Collaudo": {
    "behind": 4,
    "branch": "telaio-kit-b8e04f1",
    "pin": "389596b834bf98120dcc25a365e3f9055818f829",
    "stand": "behind",
-   "state": "landed",
-   "words": "Brought up to b8e04f1: on main, main's build follows"
+   "state": "red",
+   "words": "A run failed on telaio-kit-b8e04f1, so the Kit change is left there. Main is unchanged."
+  },
+  "Collaudo": {
+   "behind": 0,
+   "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "Dorso": {
    "behind": 1,
@@ -30,11 +30,11 @@
    "words": "Kit main's app code: only text changes since its pin"
   },
   "Officina": {
-   "behind": 4,
-   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 0,
+   "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "Riserva": {
    "behind": 1,
@@ -45,24 +45,26 @@
   },
   "Solco": {
    "behind": 4,
+   "branch": "telaio-kit-b8e04f1",
    "pin": "389596b834bf98120dcc25a365e3f9055818f829",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-b8e04f1"
   },
   "fold-motion": {
-   "behind": 4,
-   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 0,
+   "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "fold-taskbar": {
    "behind": 4,
+   "branch": "telaio-kit-b8e04f1",
    "pin": "389596b834bf98120dcc25a365e3f9055818f829",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "state": "red",
+   "words": "A run failed on telaio-kit-b8e04f1, so the Kit change is left there. Main is unchanged."
   },
   "fold-widgets": {
    "behind": 1,
@@ -79,26 +81,25 @@
    "words": "Kit main's app code: only text changes since its pin"
   },
   "stemma": {
-   "behind": 4,
-   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 0,
+   "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "sveglia": {
-   "behind": 4,
-   "branch": "telaio-kit-b8e04f1",
-   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
-   "stand": "behind",
-   "state": "lifting",
-   "words": "Checks running on telaio-kit-b8e04f1"
+   "behind": 0,
+   "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   }
  },
  "canary": "Collaudo",
- "canarySince": "2026-12-13T20:31:16Z",
- "checked": "2026-12-24T02:30:41Z",
+ "canarySince": "2026-12-24T01:37:04Z",
+ "checked": "2026-12-24T09:18:21Z",
  "kit": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
  "problem": null,
- "releaseAt": null,
- "stage": "testing"
+ "releaseAt": "2026-12-25T01:37:04Z",
+ "stage": "waiting"
 }
