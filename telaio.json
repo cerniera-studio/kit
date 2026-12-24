@@ -5,85 +5,86 @@
    "pin": "defc3a88051456dde5f1e602963a3dfc53928d31",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "words": "Waiting: Collaudo's bring-up went red"
   },
   "Cielo": {
    "behind": 17,
    "pin": "389596b834bf98120dcc25a365e3f9055818f829",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "words": "Waiting: Collaudo's bring-up went red"
   },
   "Collaudo": {
    "behind": 2,
    "branch": "telaio-kit-b154648",
    "pin": "01bae99b79edc5e473ce76d71deea952298ad622",
    "stand": "behind",
-   "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-b154648"
+   "state": "red",
+   "words": "A run failed on telaio-kit-b154648, so the Kit change is left there. Main is unchanged."
   },
   "Dorso": {
    "behind": 3,
+   "branch": "telaio-kit-b154648",
    "pin": "d023b0d12c166ab5eb0bce9a49c213d6c1ea856b",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "state": "landed",
+   "words": "Brought up to b154648: on main, main's build follows"
   },
   "Officina": {
    "behind": 13,
    "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "words": "Waiting: Collaudo's bring-up went red"
   },
   "Riserva": {
    "behind": 3,
    "pin": "d023b0d12c166ab5eb0bce9a49c213d6c1ea856b",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "words": "Waiting: Collaudo's bring-up went red"
   },
   "Solco": {
    "behind": 9,
    "pin": "defc3a88051456dde5f1e602963a3dfc53928d31",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "words": "Waiting: Collaudo's bring-up went red"
   },
   "fold-motion": {
    "behind": 13,
    "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "words": "Waiting: Collaudo's bring-up went red"
   },
   "fold-taskbar": {
    "behind": 17,
    "pin": "389596b834bf98120dcc25a365e3f9055818f829",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "words": "Waiting: Collaudo's bring-up went red"
   },
   "fold-widgets": {
    "behind": 3,
    "pin": "d023b0d12c166ab5eb0bce9a49c213d6c1ea856b",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "words": "Waiting: Collaudo's bring-up went red"
   },
   "nodo": {
    "behind": 3,
    "pin": "d023b0d12c166ab5eb0bce9a49c213d6c1ea856b",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "words": "Waiting: Collaudo's bring-up went red"
   },
   "stemma": {
    "behind": 13,
    "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "words": "Waiting: Collaudo's bring-up went red"
   },
   "sveglia": {
    "behind": 1,
@@ -94,10 +95,10 @@
   }
  },
  "canary": "Collaudo",
- "canarySince": "2026-12-24T17:56:14Z",
- "checked": "2026-12-24T20:15:38Z",
+ "canarySince": "2026-12-24T17:56:13Z",
+ "checked": "2026-12-24T21:41:49Z",
  "kit": "b15464826f3bf063d677529ecb48037141ab12e0",
  "problem": null,
  "releaseAt": null,
- "stage": "testing"
+ "stage": "held"
 }
