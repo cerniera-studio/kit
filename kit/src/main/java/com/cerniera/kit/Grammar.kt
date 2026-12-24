@@ -30,7 +30,9 @@ import kotlin.math.min
  *    - TILE: the hero alone, edge to edge, and the one control.
  * 2. **One scale.** [scale] is 1 up to a short side of 240 dp (every cover-screen size) and grows
  *    with it to 1.5. Two widgets of the same size set the same type at the same size.
- * 3. **One inset.** 14 dp at scale 1 (10 dp for tiles), on every side, for every widget.
+ * 3. **One inset.** 6.5% of the short side, 10 to 20 dp, on every side, for every widget ([Spec], from Fold
+ *    Widgets, 24 Dec 2026; it had been 14 dp times the scale). Two widgets of one size side by side begin
+ *    their words at the same distance from the glass, whichever app draws them.
  * 4. **One type.** Jost for every word in the pack's roles; Italiana only for the one large figure.
  *    Label 11/600 capitals tracked 0.14 in the muted ink; heading 15/600; statement 17/600; primary
  *    14.5/600; meta 12.5/500, muted. Titles are set as large as the room allows, whole words only.
@@ -43,6 +45,9 @@ import kotlin.math.min
  *    A larger widget is the same composition larger, never the same small one adrift in space.
  * 8. **Empty states rest on the foot.** A statement (17/600) and a note (meta) at the bottom left,
  *    the label at the top, the hero's quiet form between: [statement].
+ * 9. **One column stands alone.** Under 145 dp wide and taller than 140 ([SizeClass.TALL_SLIVER]: the cover on
+ *    its side), nothing is set beside anything else: the hero, the words and the figures down the middle,
+ *    from [Sliver]'s parts, with a margin of 9% of the width.
  */
 object Grammar {
 
@@ -59,8 +64,8 @@ object Grammar {
     /** The one scale: 1 up to a short side of 240 dp, then growing with it, to 1.5 at 360 dp. */
     fun scale(w: Float, h: Float): Float = (min(w, h) / 240f).coerceIn(1f, 1.5f)
 
-    /** The one inset, at scale [k]; tiles keep a tighter one. */
-    fun inset(w: Float, h: Float, k: Float = scale(w, h)): Float = if (min(w, h) < 90f) 10f else 14f * k
+    /** The one inset ([Spec]'s). It is taken from the size itself, so the scale no longer enters into it. */
+    fun inset(w: Float, h: Float, @Suppress("UNUSED_PARAMETER") k: Float = scale(w, h)): Float = Spec.inset(w, h)
 
     const val GAP = 10f
     const val LABEL = 11f
@@ -163,13 +168,21 @@ object Grammar {
               largest: Float = TITLE.first(), smallest: Float = 14.5f): Title {
         val sizes = TITLE.filter { it <= largest && it >= smallest }.map { it * k }
         for (size in sizes) {
+            // One line taller than the room had counted as fitting, and stood over what was above it (24 Dec 2026)
+            if (!stands(size, room)) continue
             val p = paint(c, size, colour, 600)
-            val most = (room / (size * LEAD)).toInt().coerceIn(1, lines)
+            val most = rows(size, room).coerceIn(1, lines)
             if (fitsWhole(s, p, width, most)) return Title(p, wrap(s, p, width, most))
         }
         val p = paint(c, sizes.last(), colour, 600)
-        return Title(p, wrap(s, p, width, (room / (p.textSize * LEAD)).toInt().coerceIn(1, lines)))
+        return Title(p, wrap(s, p, width, rows(p.textSize, room).coerceIn(1, lines)))
     }
+
+    /** The lines of a title at [size] that [room] holds. Room for exactly three had come to 2.9999 and lost the third (24 Dec 2026). */
+    internal fun rows(size: Float, room: Float) = (room / (size * LEAD) + 0.02f).toInt()
+
+    /** Whether a single line of a title at [size] stands in [room]. */
+    internal fun stands(size: Float, room: Float) = size * LEAD <= room + 0.5f
 
     /** The label that opens a widget (rule 5), its capitals' top at [top]. Returns where the next block may begin. */
     fun eyebrow(c: Context, cv: Canvas, s: Surface, text: String, x: Float, top: Float, width: Float, k: Float): Float {
