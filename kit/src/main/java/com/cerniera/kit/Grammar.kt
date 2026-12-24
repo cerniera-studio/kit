@@ -171,12 +171,15 @@ object Grammar {
             // One line taller than the room had counted as fitting, and stood over what was above it (24 Dec 2026)
             if (!stands(size, room)) continue
             val p = paint(c, size, colour, 600)
-            val most = (room / (size * LEAD)).toInt().coerceIn(1, lines)
+            val most = rows(size, room).coerceIn(1, lines)
             if (fitsWhole(s, p, width, most)) return Title(p, wrap(s, p, width, most))
         }
         val p = paint(c, sizes.last(), colour, 600)
-        return Title(p, wrap(s, p, width, (room / (p.textSize * LEAD)).toInt().coerceIn(1, lines)))
+        return Title(p, wrap(s, p, width, rows(p.textSize, room).coerceIn(1, lines)))
     }
+
+    /** The lines of a title at [size] that [room] holds. Room for exactly three had come to 2.9999 and lost the third (24 Dec 2026). */
+    internal fun rows(size: Float, room: Float) = (room / (size * LEAD) + 0.02f).toInt()
 
     /** Whether a single line of a title at [size] stands in [room]. */
     internal fun stands(size: Float, room: Float) = size * LEAD <= room + 0.5f

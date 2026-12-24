@@ -40,6 +40,7 @@ class SpecTest {
     /** A title's line is never taller than the room it is given. */
     @Test fun aTitleKeepsToItsRoom() {
         assertTrue(Grammar.stands(14.5f, 14.5f * Grammar.LEAD)); assertTrue(!Grammar.stands(32f, 20f))
+        for (n in 1..5) for (k in 100..150) { val z = 14.5f * k / 100f; assertEquals(n, Grammar.rows(z, n * 14.5f * (k / 100f) * Grammar.LEAD)) }
     }
 
     /** The Kit's grammar gives every follower the same margin. */
