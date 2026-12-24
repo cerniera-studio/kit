@@ -1,64 +1,64 @@
 {
  "apps": {
   "Abaco": {
-   "behind": 2,
+   "behind": 4,
    "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
    "stand": "behind",
    "state": "waiting",
    "words": "Waiting for Collaudo to have it first"
   },
   "Cielo": {
-   "behind": 6,
+   "behind": 8,
    "pin": "389596b834bf98120dcc25a365e3f9055818f829",
    "stand": "behind",
    "state": "waiting",
    "words": "Waiting for Collaudo to have it first"
   },
   "Collaudo": {
-   "behind": 2,
+   "behind": 4,
    "branch": "telaio-kit-f38f77a",
    "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
    "stand": "behind",
-   "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-f38f77a"
+   "state": "landing",
+   "words": "Green on telaio-kit-f38f77a: merging into main"
   },
   "Dorso": {
-   "behind": 3,
-   "pin": "72ce5cc9adde87bff922bf607bba17f901afb104",
+   "behind": 2,
+   "pin": "f38f77a51954c1c7db07dde2fd7bf3f1e036618f",
    "stand": "behind",
    "state": "waiting",
    "words": "Waiting for Collaudo to have it first"
   },
   "Officina": {
-   "behind": 2,
+   "behind": 4,
    "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
    "stand": "behind",
    "state": "waiting",
    "words": "Waiting for Collaudo to have it first"
   },
   "Riserva": {
-   "behind": 3,
-   "pin": "72ce5cc9adde87bff922bf607bba17f901afb104",
+   "behind": 2,
+   "pin": "f38f77a51954c1c7db07dde2fd7bf3f1e036618f",
    "stand": "behind",
    "state": "waiting",
    "words": "Waiting for Collaudo to have it first"
   },
   "Solco": {
-   "behind": 2,
+   "behind": 4,
    "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
    "stand": "behind",
    "state": "waiting",
    "words": "Waiting for Collaudo to have it first"
   },
   "fold-motion": {
-   "behind": 2,
+   "behind": 4,
    "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
    "stand": "behind",
    "state": "waiting",
    "words": "Waiting for Collaudo to have it first"
   },
   "fold-taskbar": {
-   "behind": 6,
+   "behind": 8,
    "pin": "389596b834bf98120dcc25a365e3f9055818f829",
    "stand": "behind",
    "state": "waiting",
@@ -66,27 +66,27 @@
   },
   "fold-widgets": {
    "behind": 0,
-   "pin": "f38f77a51954c1c7db07dde2fd7bf3f1e036618f",
+   "pin": "defc3a88051456dde5f1e602963a3dfc53928d31",
    "stand": "current",
    "state": "current",
    "words": "On Kit main"
   },
   "nodo": {
-   "behind": 3,
-   "pin": "72ce5cc9adde87bff922bf607bba17f901afb104",
+   "behind": 2,
+   "pin": "f38f77a51954c1c7db07dde2fd7bf3f1e036618f",
    "stand": "behind",
    "state": "waiting",
    "words": "Waiting for Collaudo to have it first"
   },
   "stemma": {
-   "behind": 2,
+   "behind": 4,
    "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
    "stand": "behind",
    "state": "waiting",
    "words": "Waiting for Collaudo to have it first"
   },
   "sveglia": {
-   "behind": 2,
+   "behind": 4,
    "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
    "stand": "behind",
    "state": "waiting",
@@ -94,9 +94,9 @@
   }
  },
  "canary": "Collaudo",
- "canarySince": "2026-12-24T01:37:07Z",
- "checked": "2026-12-24T13:33:27Z",
- "kit": "f38f77a51954c1c7db07dde2fd7bf3f1e036618f",
+ "canarySince": "2026-12-24T01:37:06Z",
+ "checked": "2026-12-24T14:40:39Z",
+ "kit": "defc3a88051456dde5f1e602963a3dfc53928d31",
  "problem": null,
  "releaseAt": null,
  "stage": "testing"
