@@ -1,6 +1,20 @@
 package com.cerniera.kit
 
 /**
+ * The four ways a widget can be seen on a Fold (24 Dec 2026): each screen, upright and turned. Seats are kept
+ * by the screen's exact size, which tells these apart and also a change of resolution; this names them.
+ */
+enum class Pose(val label: String) {
+    COVER_PORTRAIT("cover upright"), COVER_LANDSCAPE("cover turned"), MAIN_PORTRAIT("main upright"), MAIN_LANDSCAPE("main turned");
+
+    companion object {
+        /** The cover screen is tall and narrow; the main one is close to square. */
+        fun of(w: Int, h: Int): Pose = if (maxOf(w, h) > minOf(w, h) * 1.6f) (if (h >= w) COVER_PORTRAIT else COVER_LANDSCAPE)
+            else (if (h >= w) MAIN_PORTRAIT else MAIN_LANDSCAPE)
+    }
+}
+
+/**
  * Whether a measured rectangle can be trusted as a widget's true seat (28 Nov 2026).
  *
  * Smart Launcher's stacks turn every 8 seconds, sliding and scaling each card in and out. A tap
@@ -31,6 +45,18 @@ object SeatRules {
             if (Math.abs(fx) > FAR || Math.abs(fy) > FAR) return Verdict.REFUSE
         }
         return if ((kept != null && same(rect, kept)) || (candidate != null && same(rect, candidate))) Verdict.TAKE else Verdict.HOLD
+    }
+
+    /** Whether a rectangle lies on a screen of [w] x [h] px, but for a launcher's rounding. */
+    fun onScreen(left: Int, top: Int, right: Int, bottom: Int, w: Int, h: Int) = left >= -EDGE && top >= -EDGE && right <= w + EDGE && bottom <= h + EDGE
+    private const val EDGE = 3
+
+    /** Whether a picture of a whole screen ([pw] x [ph]) was taken with the phone the other way up from [w] x [h]. */
+    fun turned(pw: Int, ph: Int, w: Int, h: Int): Boolean {
+        if (pw <= 0 || ph <= 0 || w <= 0 || h <= 0 || w == h) return false
+        val p = pw.toFloat() / ph
+        val same = Math.abs(p * h / w - 1f); val other = Math.abs(p * w / h - 1f)
+        return other < 0.02f && other < same
     }
 
     fun same(a: FloatArray, b: FloatArray) = a.size == 4 && b.size == 4 && (0..3).all { Math.abs(a[it] - b[it]) <= SAME_PX }

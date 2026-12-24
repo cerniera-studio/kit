@@ -66,12 +66,27 @@ object Backdrop {
     // or opened (Mechack's size report: "measured on the other screen"), until the next tap.
     private fun screenKey(id: Int, w: Int, h: Int) = "seat_$id@${w}x$h"
 
-    /** The seat of widget [id] on the screen in use now, else the last one measured on any screen. */
-    fun seat(c: Context, store: SharedPreferences, id: Int): Seat? {
+    /**
+     * The seat of widget [id] on the screen in use now, else the last one measured on any screen. The
+     * second is only for saying where a widget was last seen: nothing is drawn from it ([seatHere]).
+     */
+    fun seat(c: Context, store: SharedPreferences, id: Int): Seat? = seatHere(c, store, id) ?: seat(store, id)
+
+    /**
+     * The seat of widget [id] on this screen, held this way up, or null until it has been measured so.
+     * There are four in all ([Pose]): the cover and the main screen, each upright and turned. A seat
+     * measured in one is never read in another (24 Dec 2026).
+     */
+    fun seatHere(c: Context, store: SharedPreferences, id: Int): Seat? = screenSize(c).let { seatOn(store, id, it.x, it.y) }
+
+    internal fun seatOn(store: SharedPreferences, id: Int, w: Int, h: Int): Seat? {
         refresh(store)
-        val s = screenSize(c)
-        return Seat.decode(store.getString(screenKey(id, s.x, s.y), null)) ?: seat(store, id)
+        return Seat.decode(store.getString(screenKey(id, w, h), null))?.takeIf { it.screenW == w && it.screenH == h }
     }
+
+    /** The ways the phone can be held in which widget [id] has been measured. */
+    fun poses(store: SharedPreferences, id: Int): Set<Pose> = store.all.filterKeys { it.startsWith("seat_$id@") }.values
+        .mapNotNull { Seat.decode(it as? String) }.map { Pose.of(it.screenW, it.screenH) }.toSortedSet()
 
     /** Keeps [seat] for widget [id], as the latest and as the one for its own screen. */
     fun put(e: SharedPreferences.Editor, id: Int, seat: Seat): SharedPreferences.Editor =
@@ -80,7 +95,7 @@ object Backdrop {
     /** Forgets every seat of widget [id], on every screen. */
     fun forget(store: SharedPreferences, id: Int) {
         val e = store.edit().remove("seat_$id").remove("seatcand_$id")
-        store.all.keys.filter { it.startsWith("seat_$id@") }.forEach { e.remove(it) }
+        store.all.keys.filter { it.startsWith("seat_$id@") || it.startsWith("seatcand_$id@") }.forEach { e.remove(it) }
         e.apply()
     }
 
@@ -95,6 +110,9 @@ object Backdrop {
         val b = intent.sourceBounds ?: return false
         if (b.width() <= 0) return false
         val screen = screenSize(c)
+        // Bounds past the screen's edge were measured before the phone turned (24 Dec 2026): kept, they
+        // would seat the widget on this side of the turn by where it stood on the other
+        if (!SeatRules.onScreen(b.left, b.top, b.right, b.bottom, screen.x, screen.y)) return false
         val old = seat(c, store, id)
         // A tap mid-scroll or mid-swipe in a launcher stack can hand over a sliver of the widget (28 Nov
         // 2026: an agenda "measured" 60x288 when told 192x268, then drawn 60 wide). Such a rectangle
@@ -119,8 +137,9 @@ object Backdrop {
      * [SeatRules]: only once the same rectangle has been seen twice.
      */
     fun accept(c: Context, store: SharedPreferences, id: Int, rect: FloatArray, reported: android.util.SizeF): Boolean {
-        val key = "seatcand_$id"
         val s = screenSize(c)
+        // A first reading waits for its second in the same orientation, not across a turn
+        val key = "seatcand_$id@${s.x}x${s.y}"
         val kept = Seat.decode(store.getString(screenKey(id, s.x, s.y), null))?.takeIf { it.exact }?.let { floatArrayOf(it.left, it.top, it.width, it.height) }
         return when (SeatRules.judge(rect, reported.width, reported.height, density(c), kept, SeatRules.decode(store.getString(key, null)))) {
             SeatRules.Verdict.TAKE -> { store.edit().remove(key).apply(); true }
@@ -233,8 +252,11 @@ object Backdrop {
     fun ground(c: Context, store: SharedPreferences, id: Int, liveView: LiveView? = null): Ground {
         // A seat belongs to the screen and orientation it was measured on (12 Nov)
         val now = screenSize(c)
-        val seat = seat(c, store, id)?.takeIf { it.screenW == now.x && it.screenH == now.y }
-        val wall = wallpaper(c, store, seat)
+        val seat = seatOn(store, id, now.x, now.y)
+        // Solco keeps one still per screen, the way up it last drew. Just after a turn that is the other way
+        // up, and stretched to this one it put a patch from elsewhere on the wallpaper behind the glass
+        // (24 Dec 2026). Until Solco has saved this way up, the glass wears its unseated tint.
+        val wall = wallpaper(c, store, seat)?.takeUnless { SeatRules.turned(it.width, it.height, now.x, now.y) && solcoShowing(c) }
         // An app that knows where the launcher has the wallpaper on this widget's page, and its tint
         // (Fold Widgets' live mode), passes it in
         var live = liveView?.takeIf { seat != null && it.screenW == seat.screenW && it.screenH == seat.screenH }
@@ -289,7 +311,7 @@ object Backdrop {
 
     /** The wallpaper's main colour and whether it is light, which Android gives without asking. */
     /** The wallpaper's colour alone: for a picture drawn for the orientation not in use. */
-    fun flatGround(c: Context): Ground = Ground.flat(wallpaperColour(c))
+    fun flatGround(c: Context): Ground = wallpaperColour(c).let { if (liveWallpaper(c)) Ground.unseen(it) else Ground.flat(it) }
 
     private fun wallpaperColour(c: Context): Int {
         val wc = runCatching { WallpaperManager.getInstance(c).getWallpaperColors(WallpaperManager.FLAG_SYSTEM) }.getOrNull()
