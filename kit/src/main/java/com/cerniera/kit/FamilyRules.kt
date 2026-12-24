@@ -40,6 +40,22 @@ object FamilyRules {
     fun isFamily(pkg: String?): Boolean = pkg != null && (pkg.startsWith("com.cerniera.") || pkg.startsWith("com.fergusonconsultancy."))
 
     /**
+     * The apps that read another app's private words, by the certificates they are signed with
+     * (SHA-256, read from each one's release on 24 Dec 2026). A name alone proves little: outside
+     * Google Play anyone can give an app a name that starts "com.cerniera.". Each app has its own
+     * key, so a signature permission would shut them all out. Google Play signs the copies it hands
+     * out with a key of its own: when an app goes there, that certificate is added beside this one.
+     */
+    val CERTS: Map<String, Set<String>> = mapOf(
+        "com.fergusonconsultancy.foldwidgets" to setOf("a2f2b21061864f9b28c16ce87596fb55255ded6de42fbfe334daa349278631b3"),
+        "com.fergusonconsultancy.foldtaskbar" to setOf("598e9348c051af5288e492ef7688155160f5ff1a90eb58afb5346e7f4ad01cc9"),
+        "com.cerniera.sveglia" to setOf("c0971cea1aad4cef21afbea6bcdbf4177bb95cb879ec180bf75b5617cca89abf"),
+    )
+
+    /** Whether [pkg] is one of [CERTS] and [signedBy] says it carries one of its certificates. */
+    fun isKin(pkg: String?, signedBy: (String) -> Boolean): Boolean = CERTS[pkg]?.any(signedBy) == true
+
+    /**
      * Gives each place seen by Fold Widgets' live mode to one widget: in the order seen, the
      * unclaimed widget at the least [distance]. Never two places to one widget.
      */

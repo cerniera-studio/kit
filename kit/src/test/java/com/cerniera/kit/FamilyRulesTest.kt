@@ -57,4 +57,17 @@ class FamilyRulesTest {
     @Test fun imageUriCarriesTheVersion() {
         assertEquals("content://a.look/image/main?v=42", FamilyRules.imageUri("a.look", "main", 42L))
     }
+
+    @Test fun kinAreKnownByTheirCertificateNotTheirName() {
+        val widgets = "com.fergusonconsultancy.foldwidgets"
+        val real = FamilyRules.CERTS.getValue(widgets).first()
+        assertTrue(FamilyRules.isKin(widgets) { it == real })
+        // The right name on somebody else's app, or another family app's key
+        assertFalse(FamilyRules.isKin(widgets) { false })
+        assertFalse(FamilyRules.isKin(widgets) { it == FamilyRules.CERTS.getValue("com.cerniera.sveglia").first() })
+        // A name that only sounds like family
+        assertFalse(FamilyRules.isKin("com.cerniera.notes") { true })
+        assertFalse(FamilyRules.isKin(null) { true })
+        FamilyRules.CERTS.values.flatten().forEach { assertTrue(it, Regex("[0-9a-f]{64}").matches(it)) }
+    }
 }

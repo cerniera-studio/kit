@@ -3,6 +3,7 @@ package com.cerniera.kit
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.util.SizeF
 
@@ -49,6 +50,14 @@ object Family {
 
     fun hostInstalled(c: Context): Boolean =
         runCatching { c.packageManager.resolveContentProvider(AUTHORITY, 0) != null }.getOrDefault(false)
+
+    /**
+     * Whether a provider's caller is truly one of the family's apps, known by its signing certificate
+     * as well as its name ([FamilyRules.CERTS]). For anything private, such as a reminder's words.
+     */
+    fun isKin(c: Context, caller: String?, uid: Int): Boolean = caller == c.packageName || FamilyRules.isKin(caller) { cert ->
+        c.packageManager.hasSigningCertificate(uid, cert.chunked(2).map { it.toInt(16).toByte() }.toByteArray(), PackageManager.CERT_INPUT_SHA256)
+    }
 
     /**
      * The look in force now for this app's widgets. Also points the Kit's Backdrop (which reads
