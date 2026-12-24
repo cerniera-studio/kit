@@ -53,6 +53,24 @@ class Spec(val w: Float, val h: Float, private val k: Float = 1f) {
         /** A sliver's margin is its own, taken from its width: every dp across counts there. */
         fun inset(w: Float, h: Float) = if (SizeClass.of(w, h) == SizeClass.TALL_SLIVER) (w * 0.09f).coerceIn(8f, 11f)
             else (minOf(w, h) * 0.065f).coerceIn(10f, 20f)
+        /**
+         * What the content gives up at the foot, beyond its margin, so that nothing it says lies under a
+         * stack's dots (24 Dec 2026). Smart Launcher draws them along the bottom edge of whatever widget is
+         * showing, and a widget is never told it is in a stack, so every widget keeps the strip clear. The
+         * larger the margin already is, the less is given up. The finish still fills the whole widget. A strip
+         * and the smallest square keep all their height: they have one line or one picture, and none to spare.
+         */
+        fun dots(w: Float, h: Float): Float = when (SizeClass.of(w, h)) {
+            SizeClass.MICRO, SizeClass.STRIP_NARROW, SizeClass.STRIP_WIDE -> 0f
+            SizeClass.TALL_SLIVER -> (DOTS - inset(w, h)).coerceAtLeast(0f)
+            else -> if (minOf(w, h) < 150f) 0f else (DOTS - inset(w, h)).coerceAtLeast(0f)
+        }
+        /** Where the last line of words rests: 19 dp clear, and its letters' tails above that. */
+        private const val DOTS = 23f
+
+        /** The part of [s] a widget's content is laid out in. */
+        fun above(s: Surface): Surface = dots(s.w, s.h).let { if (it <= 0f) s else Surface(s.finish, s.ground, s.w, s.h - it, s.radius, s.hairline) }
+
         /** For a surface already measured in units [k] times larger. */
         fun of(s: Surface, k: Float = 1f) = Spec(s.w * k, s.h * k, k)
     }

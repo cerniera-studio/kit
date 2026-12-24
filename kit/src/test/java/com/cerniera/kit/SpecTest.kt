@@ -47,4 +47,11 @@ class SpecTest {
     @Test fun theGrammarsInsetIsTheSame() {
         for (w in 60..600 step 9) for (h in 60..600 step 9) assertEquals(Spec.inset(w.toFloat(), h.toFloat()), Grammar.inset(w.toFloat(), h.toFloat()), 0f)
     }
+
+    /** The last line rests 23 dp from the edge in every card and column, however large; strips and tiles keep their height. */
+    @Test fun theDotsAreClear() {
+        for ((w, h) in listOf(256f to 190f, 340f to 170f, 72f to 360f, 196f to 472f, 430f to 536f, 536f to 330f))
+            assertEquals("$w x $h", 23f, Spec.inset(w, h) + Spec.dots(w, h), 0.01f)
+        for ((w, h) in listOf(110f to 110f, 300f to 120f, 200f to 90f)) assertEquals(0f, Spec.dots(w, h), 0f)
+    }
 }
