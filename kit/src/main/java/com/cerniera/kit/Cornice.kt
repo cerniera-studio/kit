@@ -55,7 +55,7 @@ object Cornice {
     fun <T : Layout> laid(l: T, s: CharSequence): T {
         for (i in 0 until l.lineCount) if (l.getEllipsisCount(i) > 0) {
             val from = l.getLineStart(i); val rest = s.substring(from.coerceAtMost(s.length))
-            val kept = rest.take(l.getEllipsisStart(i)).trimEnd() + "…"
+            val kept = rest.take(l.getEllipsisStart(i)) + "…"
             CorniceRules.shortened(s.toString(), kept, mid = CorniceRules.broken(rest, kept))
         }
         return l
@@ -162,15 +162,15 @@ object Cornice {
             val dx = when (p.textAlign) { Paint.Align.CENTER -> p.measureText(text) / 2; Paint.Align.RIGHT -> p.measureText(text); else -> 0f }
             @Suppress("DEPRECATION") val m = matrix
             val r = RectF(ink).apply { offset(x - dx, y) }.also { m.mapRect(it) }
-            val s = let(RectF(r), m)
+            val s = through(RectF(r), m)
             val was = CorniceRules.before(text)
             CorniceRules.add(words, CorniceRules.Word(text, r.left, r.top, r.right, r.bottom, s.left, s.top, s.right, s.bottom, was?.first, was?.second ?: false), 2.5f)
         }
 
         /** As much of [r], in the picture's pixels, as the clip and the picture's edge let through. */
-        private fun let(r: RectF, m: Matrix): RectF {
-            val through = RectF(0f, 0f, bmp.width.toFloat(), bmp.height.toFloat()); val l = r.left; val t = r.top
-            val some = getClipBounds(clip) && through.intersect(RectF(clip).also { m.mapRect(it) }) && r.intersect(through)
+        private fun through(r: RectF, m: Matrix): RectF {
+            val open = RectF(0f, 0f, bmp.width.toFloat(), bmp.height.toFloat()); val l = r.left; val t = r.top
+            val some = getClipBounds(clip) && open.intersect(RectF(clip).also { m.mapRect(it) }) && r.intersect(open)
             if (!some) r.set(l, t, l, t)
             return r
         }
@@ -183,7 +183,7 @@ object Cornice {
             val kx = to.width() / b.width; val ky = to.height() / b.height
             fun put(l: Float, t: Float, r: Float, bt: Float) = RectF(to.left + l * kx, to.top + t * ky, to.left + r * kx, to.top + bt * ky).also { m.mapRect(it) }
             for (w in own) {
-                val r = put(w.l, w.t, w.r, w.b); val s = let(put(w.sl, w.st, w.sr, w.sb), m)
+                val r = put(w.l, w.t, w.r, w.b); val s = through(put(w.sl, w.st, w.sr, w.sb), m)
                 CorniceRules.add(words, w.copy(l = r.left, t = r.top, r = r.right, b = r.bottom, sl = s.left, st = s.top, sr = s.right, sb = s.bottom, art = true), 2.5f)
             }
         }
