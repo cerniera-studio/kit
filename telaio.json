@@ -19,15 +19,15 @@
    "branch": "telaio-kit-b8e04f1",
    "pin": "389596b834bf98120dcc25a365e3f9055818f829",
    "stand": "behind",
-   "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-b8e04f1"
+   "state": "landed",
+   "words": "Brought up to b8e04f1: on main, main's build follows"
   },
   "Dorso": {
-   "behind": 4,
-   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 1,
+   "pin": "72ce5cc9adde87bff922bf607bba17f901afb104",
+   "stand": "quiet",
+   "state": "current",
+   "words": "Kit main's app code: only text changes since its pin"
   },
   "Officina": {
    "behind": 4,
@@ -37,11 +37,11 @@
    "words": "Waiting for Collaudo to have it first"
   },
   "Riserva": {
-   "behind": 4,
-   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 1,
+   "pin": "72ce5cc9adde87bff922bf607bba17f901afb104",
+   "stand": "quiet",
+   "state": "current",
+   "words": "Kit main's app code: only text changes since its pin"
   },
   "Solco": {
    "behind": 4,
@@ -87,15 +87,16 @@
   },
   "sveglia": {
    "behind": 4,
+   "branch": "telaio-kit-b8e04f1",
    "pin": "389596b834bf98120dcc25a365e3f9055818f829",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "state": "lifting",
+   "words": "Checks running on telaio-kit-b8e04f1"
   }
  },
  "canary": "Collaudo",
- "canarySince": "2026-12-13T20:31:18Z",
- "checked": "2026-12-24T01:37:08Z",
+ "canarySince": "2026-12-13T20:31:16Z",
+ "checked": "2026-12-24T02:30:41Z",
  "kit": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
  "problem": null,
  "releaseAt": null,
