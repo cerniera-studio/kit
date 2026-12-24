@@ -44,12 +44,11 @@
    "words": "Kit main's app code: only text changes since its pin"
   },
   "Solco": {
-   "behind": 4,
-   "branch": "telaio-kit-b8e04f1",
-   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
-   "stand": "behind",
-   "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-b8e04f1"
+   "behind": 0,
+   "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "fold-motion": {
    "behind": 0,
@@ -96,10 +95,10 @@
   }
  },
  "canary": "Collaudo",
- "canarySince": "2026-12-24T01:37:04Z",
- "checked": "2026-12-24T09:18:21Z",
+ "canarySince": "2026-12-24T01:37:09Z",
+ "checked": "2026-12-24T10:43:28Z",
  "kit": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
  "problem": null,
- "releaseAt": "2026-12-25T01:37:04Z",
- "stage": "waiting"
+ "releaseAt": null,
+ "stage": "released"
 }
