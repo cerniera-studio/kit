@@ -99,7 +99,7 @@ object Grammar {
 
     /** [s] cut to [width] with an ellipsis. */
     fun fit(s: CharSequence, p: TextPaint, width: Float): String =
-        TextUtils.ellipsize(s, p, width.coerceAtLeast(1f), TextUtils.TruncateAt.END).toString()
+        TextUtils.ellipsize(s, p, width.coerceAtLeast(1f), TextUtils.TruncateAt.END).toString().also { CorniceRules.shortened(s.toString(), it) }
 
     /** [s] in at most [lines] lines of [width], breaking only between words, ending on a word and an ellipsis. */
     fun wrap(s: String, p: TextPaint, width: Float, lines: Int): List<String> {
@@ -115,7 +115,9 @@ object Grammar {
         if (i < words.size && out.isNotEmpty()) {
             val last = out.removeAt(out.size - 1).split(" ").toMutableList()
             while (last.size > 1 && p.measureText(last.joinToString(" ") + "…") > width) last.removeAt(last.size - 1)
-            out += fit(last.joinToString(" ") + "…", p, width)
+            val whole = last.joinToString(" ") + "…"
+            // Said for Collaudo (Cornice): these words stand for the whole of [s], and whether the last one was broken
+            out += fit(whole, p, width).also { CorniceRules.shortened(s, it, mid = it != whole) }
         }
         return out
     }
@@ -133,7 +135,7 @@ object Grammar {
         var n = all.size - 1
         while (n >= 1) {
             val t = all.take(n).joinToString(" ").trimEnd(',', ';', ':', '-', '–', '—', '·') + "…"
-            if (p.measureText(t) <= width) return t
+            if (p.measureText(t) <= width) return t.also { CorniceRules.shortened(s.trim(), it, mid = false) }
             n--
         }
         return null

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cornice (24 Dec 2026): a widget includes this first, behind its picture. It shows nothing, takes no touches and
+     is passed over by screen readers. As the picture is handed to the launcher it is marked with the widget's id
+     and the size it was drawn for, which is how Collaudo knows whose words to check (Cornice.kt). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/cornice"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="no" />
