@@ -132,4 +132,11 @@ class PartenzaRulesTest {
         assertEquals(old.confidence, stale.confidence, 0.001f)
         assertEquals("Interview at 09:00 · 1 Park Row, Leeds", stale.why)
     }
+
+    @Test fun cieloReadsTheLandingUnderBothNames() {
+        // Officina's Cielo and Google Play's Cielo (25 Dec 2026)
+        assertTrue("com.fergusonconsultancy.cielo" in PartenzaProvider.READERS)
+        assertTrue("com.cerniera.cielo" in PartenzaProvider.READERS)
+        assertFalse("com.cerniera.cielox" in PartenzaProvider.READERS)
+    }
 }
