@@ -19,8 +19,8 @@
    "branch": "telaio-kit-836d0a9",
    "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
-   "state": "lifting",
-   "words": "Checks running on telaio-kit-836d0a9"
+   "state": "red",
+   "words": "A run failed on telaio-kit-836d0a9, so the Kit change is left there. Main is unchanged."
   },
   "Dorso": {
    "behind": 20,
@@ -28,7 +28,7 @@
    "pin": "b15464826f3bf063d677529ecb48037141ab12e0",
    "stand": "behind",
    "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "words": "Waiting: Collaudo's bring-up needs a look first"
   },
   "Officina": {
    "behind": 2,
@@ -43,7 +43,7 @@
    "pin": "b15464826f3bf063d677529ecb48037141ab12e0",
    "stand": "behind",
    "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "words": "Waiting: Collaudo's bring-up needs a look first"
   },
   "Solco": {
    "behind": 29,
@@ -59,14 +59,14 @@
    "pin": "e6307e74d6d4fde3b112a857c5789eb999c83001",
    "stand": "behind",
    "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "words": "Waiting: Collaudo's bring-up needs a look first"
   },
   "fold-taskbar": {
    "behind": 5,
    "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to try the newest Kit"
+   "words": "Waiting: Collaudo's bring-up needs a look first"
   },
   "fold-widgets": {
    "behind": 2,
@@ -81,7 +81,7 @@
    "pin": "e8a3ab3137e1f6e7ae58dc8286f8a01b548dc9dc",
    "stand": "behind",
    "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "words": "Waiting: Collaudo's bring-up needs a look first"
   },
   "stemma": {
    "behind": 2,
@@ -99,10 +99,10 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-25T22:39:07Z",
+ "checked": "2026-12-25T22:44:23Z",
  "kit": "836d0a9669f39ec8d19ab4e429b2d1e91903d90c",
  "problem": null,
  "releaseAt": "2026-12-25T23:52:00Z",
- "stage": "testing",
+ "stage": "held",
  "tried": "e141fdbb8153903435396a8070baa2b6f3b63c2d"
 }
