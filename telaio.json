@@ -51,7 +51,7 @@
    "pin": "defc3a88051456dde5f1e602963a3dfc53928d31",
    "stand": "behind",
    "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-e141fdb"
+   "words": "Checks running on telaio-kit-e141fdb"
   },
   "fold-motion": {
    "behind": 13,
@@ -100,7 +100,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-25T22:17:55Z",
+ "checked": "2026-12-25T22:23:13Z",
  "kit": "836d0a9669f39ec8d19ab4e429b2d1e91903d90c",
  "problem": null,
  "releaseAt": "2026-12-25T23:52:00Z",
