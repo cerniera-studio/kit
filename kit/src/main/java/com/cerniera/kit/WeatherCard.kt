@@ -103,18 +103,17 @@ enum class WeatherItem(val label: String, val note: String) {
     AIR("Air quality", "European index, with its level"),
     POLLEN("Pollen", "The highest of grass, birch and alder"),
     PRESSURE("Pressure", "At sea level, in millibars"),
-    VISIBILITY("Visibility", "In kilometres"),
+    VISIBILITY("Visibility", "In a word, from very poor to excellent"),
     DEW("Dew point", "Where the air would turn to dew"),
 }
 
 /**
  * How the app that hosts the card writes what differs between apps and between countries (25 Dec 2026): the
- * wind and how far one can see, from the numbers in its forecast, and its own words for the sky. A forecast's
+ * wind, from the number in its forecast, and its own words for the sky. A forecast's
  * temperatures are already in the unit to be shown.
  */
 class WeatherWords(
     val wind: (Double) -> String = { "${Math.round(it)} mph" },
-    val sight: (Double) -> String = { if (it >= 10_000) "${Math.round(it / 1000)} km" else "%.1f km".format(it / 1000) },
     val sky: (Int, Boolean) -> String = { code, _ -> WeatherCard.describe(code).first },
     /** The time where the weather is, "HH:mm", to say which of sunrise and sunset is next. */
     val clock: () -> String = { java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(java.util.Date()) },
@@ -1045,10 +1044,16 @@ object WeatherCard {
         WeatherItem.AIR -> fc.aqi?.let { "Air quality" to "${aqiLevel(it)} · $it" }
         WeatherItem.POLLEN -> fc.pollen?.let { "Pollen" to "${pollenLevel(it.second)} · ${it.first}" }
         WeatherItem.PRESSURE -> fc.pressure?.let { "Pressure" to "${Math.round(it)} mb" }
-        WeatherItem.VISIBILITY -> fc.visibility?.let { "Visibility" to words.sight(it) }
+        WeatherItem.VISIBILITY -> fc.visibility?.let { "Visibility" to sight(it) }
         WeatherItem.DEW -> fc.dew?.let { "Dew point" to deg(it) }
         else -> null
     }
+
+    /**
+     * How far one can see, in the Met Office's words, which the BBC uses too (25 Dec 2026: a word is read at
+     * a glance, where a distance has to be pictured). [m] in metres. One scale for every app that says it.
+     */
+    fun sight(m: Double) = when { m < 1_000 -> "Very poor"; m <= 4_000 -> "Poor"; m <= 10_000 -> "Moderate"; m <= 20_000 -> "Good"; m <= 40_000 -> "Very good"; else -> "Excellent" }
 
     private fun compass(deg: Int): String {
         val points = listOf("N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW")
