@@ -611,6 +611,7 @@ class Slider(
 class Chips(ctx: Context, options: List<String>, selected: Int, private val picked: (Int) -> Unit) : HorizontalScrollView(ctx) {
     private var index = selected
     private val chips = mutableListOf<TextView>()
+    private var reach = 0
 
     init {
         isHorizontalScrollBarEnabled = false
@@ -622,6 +623,10 @@ class Chips(ctx: Context, options: List<String>, selected: Int, private val pick
                 setPadding(ctx.px(16), ctx.px(10), ctx.px(16), ctx.px(10))
                 setOnClickListener { choose(i); performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
             }
+            // The chip is drawn at the height of its words, in the middle of a 48 dp tap target (Play audit, 25 Dec 2026)
+            c.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
+            reach = maxOf(reach, (ctx.px(48) - c.measuredHeight) / 2, 0)
+            c.minHeight = ctx.px(48)
             chips += c
             row.addView(c, LinearLayout.LayoutParams(-2, -2).apply { if (i > 0) marginStart = ctx.px(8) })
         }
@@ -633,7 +638,9 @@ class Chips(ctx: Context, options: List<String>, selected: Int, private val pick
         val on = i == index
         c.isSelected = on
         c.setTextColor(if (on) Kit.GROUND else Kit.INK)
-        c.background = rounded(if (on) Kit.CHAMPAGNE else Kit.RAISED, context.px(20).toFloat())
+        c.background = InsetDrawable(rounded(if (on) Kit.CHAMPAGNE else Kit.RAISED, context.px(20).toFloat()), 0, reach, 0, reach)
+        // An inset background brings its own padding: the words keep theirs
+        c.setPadding(context.px(16), context.px(10), context.px(16), context.px(10))
     }
 
     private fun choose(i: Int) { if (i == index) return; index = i; paint(); picked(i) }
