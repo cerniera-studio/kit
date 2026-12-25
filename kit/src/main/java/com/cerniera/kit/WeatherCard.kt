@@ -271,7 +271,7 @@ object WeatherCard {
         val placeP = c.ink(12.5f, s.ink(p + w / 2, p + 6f), 600)
         cv.textTop(fit(place, placeP, w), p, p, placeP)
         val rain = say.rain?.let { whole(c, it, w, 1, listOf(11.5f, 11f, 10.5f)) }
-        val chance = if (rain == null && say.rain != null) soon(fc) else null
+        val chance = if (rain == null && say.rain != null) soon(fc, say.now) else null
         val footP = rain?.paint ?: c.ink(11.5f, 0, 500)
         val foot = when {
             rain != null -> rain.lines.first()
@@ -294,8 +294,8 @@ object WeatherCard {
     }
 
     /** The highest chance of rain in this hour and the next two, when it is likely. */
-    private fun soon(fc: Forecast): Int? = fc.sky?.let { h ->
-        val n = h.at(say.now)
+    private fun soon(fc: Forecast, now: Long): Int? = fc.sky?.let { h ->
+        val n = h.at(now)
         if (n < 0) null else (n until minOf(n + 3, h.chance.size)).maxOfOrNull { h.chance[it] }?.takeIf { it >= Coro.LIKELY }
     }
 
