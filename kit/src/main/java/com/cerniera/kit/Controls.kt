@@ -60,7 +60,24 @@ private class Lettering(c: Context) : TextView(c) {
 
     /** By whatever road another face came, it is put right before it is measured or seen. */
     private fun keep() { face?.let { if (paint.typeface !== landed) { super.setTypeface(it); landed = paint.typeface } } }
-    override fun onMeasure(w: Int, h: Int) { keep(); super.onMeasure(w, h) }
+    private val ink = android.graphics.Rect()
+
+    /**
+     * A last letter whose arm leans past its own width ("only") was shaved by the edge of its box:
+     * Android measures how far the words advance, not how far they are drawn. The box is widened to
+     * the drawn edge, where there is room.
+     */
+    override fun onMeasure(w: Int, h: Int) {
+        keep(); super.onMeasure(w, h)
+        val words = text ?: return
+        if (words.isEmpty() || words.length > 80 || lineCount != 1 || MeasureSpec.getMode(w) == MeasureSpec.EXACTLY) return
+        val s = words.toString()
+        paint.getTextBounds(s, 0, s.length, ink)
+        val over = kotlin.math.ceil(ink.right - paint.measureText(s)).toInt() + 1
+        val room = if (MeasureSpec.getMode(w) == MeasureSpec.AT_MOST) MeasureSpec.getSize(w) - measuredWidth else over
+        val more = minOf(over, room)
+        if (more > 0) setMeasuredDimension(measuredWidth + more, measuredHeight)
+    }
     override fun onDraw(c: Canvas) { keep(); super.onDraw(c) }
 }
 
