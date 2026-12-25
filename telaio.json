@@ -20,7 +20,7 @@
    "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
    "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-836d0a9"
+   "words": "Checks running on telaio-kit-836d0a9"
   },
   "Dorso": {
    "behind": 20,
@@ -67,7 +67,7 @@
    "pin": "389596b834bf98120dcc25a365e3f9055818f829",
    "stand": "behind",
    "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-e141fdb"
+   "words": "Checks running on telaio-kit-e141fdb"
   },
   "fold-widgets": {
    "behind": 2,
@@ -92,16 +92,15 @@
    "words": "Kit main's app code: only text changes since its pin"
   },
   "sveglia": {
-   "behind": 7,
-   "branch": "telaio-kit-cf1691d",
-   "pin": "37d07e6ffdbf5fd7dd681a965d9f9aae235ad632",
-   "stand": "behind",
-   "state": "landed",
-   "words": "Brought up to cf1691d: on main, main's build follows"
+   "behind": 2,
+   "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
+   "stand": "quiet",
+   "state": "current",
+   "words": "Kit main's app code: only text changes since its pin"
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-25T22:12:28Z",
+ "checked": "2026-12-25T22:17:55Z",
  "kit": "836d0a9669f39ec8d19ab4e429b2d1e91903d90c",
  "problem": null,
  "releaseAt": "2026-12-25T23:52:00Z",
