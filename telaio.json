@@ -62,12 +62,11 @@
    "words": "In the queue: Collaudo has tried it"
   },
   "fold-taskbar": {
-   "behind": 37,
-   "branch": "telaio-kit-e141fdb",
-   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
+   "behind": 5,
+   "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
-   "state": "landed",
-   "words": "Brought up to e141fdb: on main, main's build follows"
+   "state": "waiting",
+   "words": "Waiting for Collaudo to try the newest Kit"
   },
   "fold-widgets": {
    "behind": 2,
@@ -100,7 +99,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-25T22:33:47Z",
+ "checked": "2026-12-25T22:39:07Z",
  "kit": "836d0a9669f39ec8d19ab4e429b2d1e91903d90c",
  "problem": null,
  "releaseAt": "2026-12-25T23:52:00Z",
