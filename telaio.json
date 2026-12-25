@@ -19,8 +19,8 @@
    "branch": "telaio-kit-e8a3ab3",
    "pin": "01bae99b79edc5e473ce76d71deea952298ad622",
    "stand": "behind",
-   "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-e8a3ab3"
+   "state": "landed",
+   "words": "Brought up to e8a3ab3: on main, main's build follows"
   },
   "Dorso": {
    "behind": 2,
@@ -72,11 +72,11 @@
    "words": "Waiting for Collaudo to have it first"
   },
   "nodo": {
-   "behind": 5,
-   "pin": "d023b0d12c166ab5eb0bce9a49c213d6c1ea856b",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 0,
+   "pin": "e8a3ab3137e1f6e7ae58dc8286f8a01b548dc9dc",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "stemma": {
    "behind": 15,
@@ -94,8 +94,8 @@
   }
  },
  "canary": "Collaudo",
- "canarySince": "2026-12-24T17:56:08Z",
- "checked": "2026-12-24T23:51:22Z",
+ "canarySince": "2026-12-24T17:56:13Z",
+ "checked": "2026-12-25T01:56:26Z",
  "kit": "e8a3ab3137e1f6e7ae58dc8286f8a01b548dc9dc",
  "problem": null,
  "releaseAt": null,
