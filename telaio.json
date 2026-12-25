@@ -2,25 +2,26 @@
  "apps": {
   "Abaco": {
    "behind": 16,
+   "branch": "telaio-kit-e6307e7",
    "pin": "defc3a88051456dde5f1e602963a3dfc53928d31",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "state": "landed",
+   "words": "Brought up to e6307e7: on main, main's build follows"
   },
   "Cielo": {
-   "behind": 24,
-   "pin": "389596b834bf98120dcc25a365e3f9055818f829",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 0,
+   "pin": "e6307e74d6d4fde3b112a857c5789eb999c83001",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "Collaudo": {
    "behind": 5,
    "branch": "telaio-kit-e6307e7",
    "pin": "e8a3ab3137e1f6e7ae58dc8286f8a01b548dc9dc",
    "stand": "behind",
-   "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-e6307e7"
+   "state": "landed",
+   "words": "Brought up to e6307e7: on main, main's build follows"
   },
   "Dorso": {
    "behind": 7,
@@ -52,10 +53,11 @@
   },
   "fold-motion": {
    "behind": 20,
+   "branch": "telaio-kit-e6307e7",
    "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "state": "landed",
+   "words": "Brought up to e6307e7: on main, main's build follows"
   },
   "fold-taskbar": {
    "behind": 24,
@@ -65,11 +67,11 @@
    "words": "Waiting for Collaudo to have it first"
   },
   "fold-widgets": {
-   "behind": 7,
-   "pin": "b15464826f3bf063d677529ecb48037141ab12e0",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 0,
+   "pin": "e6307e74d6d4fde3b112a857c5789eb999c83001",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "nodo": {
    "behind": 5,
@@ -80,10 +82,11 @@
   },
   "stemma": {
    "behind": 20,
+   "branch": "telaio-kit-e6307e7",
    "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "state": "landed",
+   "words": "Brought up to e6307e7: on main, main's build follows"
   },
   "sveglia": {
    "behind": 8,
@@ -94,8 +97,8 @@
   }
  },
  "canary": "Collaudo",
- "canarySince": "2026-12-24T23:51:30Z",
- "checked": "2026-12-25T02:21:16Z",
+ "canarySince": "2026-12-24T23:51:24Z",
+ "checked": "2026-12-25T08:55:29Z",
  "kit": "e6307e74d6d4fde3b112a857c5789eb999c83001",
  "problem": null,
  "releaseAt": null,
