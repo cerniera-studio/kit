@@ -20,6 +20,13 @@ object Kit {
     /** True for Visconti (night), false for Avorio (day). Set by [follow] or pinned by an app. */
     @Volatile var dark = true
 
+    /**
+     * Deeper day tones (25 Dec 2026): Avorio's champagne and grey read at 3.1:1 and 4.5:1 on its own
+     * ground, short of the 4.5:1 small print needs. An app that sets this has them at 4.8:1 or better on
+     * every one of its grounds. Off, nothing changes; an app takes it up when it has been looked at.
+     */
+    @Volatile var deepDay = false
+
     /** Follows the phone's light or dark setting. Call from each Activity's onCreate. */
     fun follow(c: Context) {
         dark = (c.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) != Configuration.UI_MODE_NIGHT_NO
@@ -35,13 +42,13 @@ object Kit {
     val RAISED get() = pick(0xFF1D2621, 0xFFFFFFFF)
     val HAIRLINE get() = pick(0x1AF6F1E6, 0x24221E1A)
     val INK get() = pick(0xFFF6F1E6, 0xFF1D1B19)
-    val MUTED get() = pick(0xFF96A098, 0xFF6C655E)
+    val MUTED get() = pick(0xFF96A098, if (deepDay) 0xFF5A544D else 0xFF6C655E)
     /** What is chosen. */
-    val CHAMPAGNE get() = pick(0xFFD9BB86, 0xFF9A7A45)
+    val CHAMPAGNE get() = pick(0xFFD9BB86, if (deepDay) 0xFF745829 else 0xFF9A7A45)
     /** Alfa red: only where a lamp, a stop or a warning is meant. */
     val ROSSO get() = pick(0xFFD7262E, 0xFFB01E26)
     val GOOD get() = pick(0xFF7FC79A, 0xFF3F7A55)
-    val WARN get() = pick(0xFFE0A15A, 0xFFA8652A)
+    val WARN get() = pick(0xFFE0A15A, if (deepDay) 0xFF874A16 else 0xFFA8652A)
     /** What sits behind a sheet. */
     val SCRIM get() = pick(0xB8000000, 0x66141210)
 
@@ -83,15 +90,13 @@ object Kit {
     /** Italiana: names things. */
     fun display(c: Context): Typeface = display ?: runCatching {
         Typeface.createFromAsset(c.assets, "fonts/Italiana-Regular.ttf")
-    }.getOrDefault(Typeface.SERIF).also { display = it }
+    }.getOrNull()?.also { display = it } ?: Typeface.SERIF   // a face that failed to load is tried again, never kept
 
     /** Jost at a weight (variable font): does everything else. Falls back to the system sans. */
     fun sans(c: Context, weight: Int = 400): Typeface = synchronized(jost) {
-        jost.getOrPut(weight) {
-            runCatching {
-                Typeface.Builder(c.assets, "fonts/Jost.ttf").setFontVariationSettings("'wght' $weight").build()
-            }.getOrNull() ?: Typeface.create(Typeface.SANS_SERIF, weight, false)
-        }
+        jost[weight] ?: runCatching {
+            Typeface.Builder(c.assets, "fonts/Jost.ttf").setFontVariationSettings("'wght' $weight").build()
+        }.getOrNull()?.also { jost[weight] = it } ?: Typeface.create(Typeface.SANS_SERIF, weight, false)
     }
 }
 

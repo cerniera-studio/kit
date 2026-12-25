@@ -28,8 +28,8 @@ import kotlin.math.abs
 const val SECONDARY = "secondary"
 
 /** A text view in the Kit's type: [size] in sp, [weight] for Jost, or the display face. */
-fun Context.text(s: CharSequence, size: Float, color: Int = Kit.INK, weight: Int = 400, displayFace: Boolean = false) =
-    TextView(this).apply {
+fun Context.text(s: CharSequence, size: Float, color: Int = Kit.INK, weight: Int = 400, displayFace: Boolean = false): TextView =
+    Lettering(this).apply {
         text = s
         textSize = size
         setTextColor(color)
@@ -37,6 +37,26 @@ fun Context.text(s: CharSequence, size: Float, color: Int = Kit.INK, weight: Int
         includeFontPadding = false
         setLineSpacing(0f, 1.28f)
     }
+
+/**
+ * Words that keep the family's face (25 Dec 2026). On the Fold a page was seen in the phone's own font
+ * while a sheet opened over it kept Cerniera's: a phone can hand its font to views already on screen
+ * when its configuration changes. So the face is set again after every such change.
+ */
+private class Lettering(c: Context) : TextView(c) {
+    private var face: android.graphics.Typeface? = null
+    private var changing = false
+
+    /** Whatever face an app gives these words is theirs; one that arrives with a configuration change is not. */
+    override fun setTypeface(tf: android.graphics.Typeface?) { if (!changing) face = tf; super.setTypeface(tf) }
+
+    override fun onConfigurationChanged(c: android.content.res.Configuration?) {
+        changing = true
+        super.onConfigurationChanged(c)
+        changing = false
+        face?.let { super.setTypeface(it) }
+    }
+}
 
 /** The small tracked capitals in champagne that head a section. */
 fun Context.eyebrow(s: String) = text(s.uppercase(), 11.5f, Kit.CHAMPAGNE, 500).apply {
