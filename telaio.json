@@ -46,12 +46,11 @@
    "words": "Waiting: Collaudo's bring-up needs a look first"
   },
   "Solco": {
-   "behind": 29,
-   "branch": "telaio-kit-e141fdb",
-   "pin": "defc3a88051456dde5f1e602963a3dfc53928d31",
+   "behind": 5,
+   "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
-   "state": "landed",
-   "words": "Brought up to e141fdb: on main, main's build follows"
+   "state": "waiting",
+   "words": "Waiting: Collaudo's bring-up needs a look first"
   },
   "fold-motion": {
    "behind": 13,
@@ -99,7 +98,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-25T23:00:04Z",
+ "checked": "2026-12-25T23:05:21Z",
  "kit": "836d0a9669f39ec8d19ab4e429b2d1e91903d90c",
  "problem": null,
  "releaseAt": "2026-12-25T23:52:00Z",
