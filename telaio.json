@@ -1,104 +1,110 @@
 {
  "apps": {
   "Abaco": {
-   "behind": 11,
-   "pin": "e6307e74d6d4fde3b112a857c5789eb999c83001",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 2,
+   "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
+   "stand": "quiet",
+   "state": "current",
+   "words": "Kit main's app code: only text changes since its pin"
   },
   "Cielo": {
-   "behind": 0,
+   "behind": 2,
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
-   "stand": "current",
+   "stand": "quiet",
    "state": "current",
-   "words": "On Kit main"
+   "words": "Kit main's app code: only text changes since its pin"
   },
   "Collaudo": {
-   "behind": 3,
-   "branch": "telaio-kit-cf1691d",
+   "behind": 5,
+   "branch": "telaio-kit-836d0a9",
    "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
    "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-cf1691d"
+   "words": "Waiting for its build to start on telaio-kit-836d0a9"
   },
   "Dorso": {
-   "behind": 18,
+   "behind": 20,
+   "due": "2026-12-25T23:52:00Z",
    "pin": "b15464826f3bf063d677529ecb48037141ab12e0",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "words": "In the queue: Collaudo has tried it"
   },
   "Officina": {
-   "behind": 31,
-   "branch": "telaio-kit-cf1691d",
-   "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
-   "stand": "behind",
-   "state": "landed",
-   "words": "Brought up to cf1691d: on main, main's build follows"
+   "behind": 2,
+   "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
+   "stand": "quiet",
+   "state": "current",
+   "words": "Kit main's app code: only text changes since its pin"
   },
   "Riserva": {
-   "behind": 18,
+   "behind": 20,
+   "due": "2026-12-25T23:52:00Z",
    "pin": "b15464826f3bf063d677529ecb48037141ab12e0",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "words": "In the queue: Collaudo has tried it"
   },
   "Solco": {
-   "behind": 27,
+   "behind": 29,
+   "branch": "telaio-kit-e141fdb",
    "pin": "defc3a88051456dde5f1e602963a3dfc53928d31",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-e141fdb"
   },
   "fold-motion": {
-   "behind": 11,
+   "behind": 13,
+   "due": "2026-12-26T12:37:00Z",
    "pin": "e6307e74d6d4fde3b112a857c5789eb999c83001",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "words": "In the queue: Collaudo has tried it"
   },
   "fold-taskbar": {
-   "behind": 35,
+   "behind": 37,
+   "branch": "telaio-kit-e141fdb",
    "pin": "389596b834bf98120dcc25a365e3f9055818f829",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-e141fdb"
   },
   "fold-widgets": {
-   "behind": 3,
-   "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 2,
+   "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
+   "stand": "quiet",
+   "state": "current",
+   "words": "Kit main's app code: only text changes since its pin"
   },
   "nodo": {
-   "behind": 16,
+   "behind": 18,
+   "due": "2026-12-26T02:21:00Z",
    "pin": "e8a3ab3137e1f6e7ae58dc8286f8a01b548dc9dc",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "words": "In the queue: Collaudo has tried it"
   },
   "stemma": {
-   "behind": 5,
-   "pin": "37d07e6ffdbf5fd7dd681a965d9f9aae235ad632",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 2,
+   "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
+   "stand": "quiet",
+   "state": "current",
+   "words": "Kit main's app code: only text changes since its pin"
   },
   "sveglia": {
-   "behind": 5,
+   "behind": 7,
+   "branch": "telaio-kit-cf1691d",
    "pin": "37d07e6ffdbf5fd7dd681a965d9f9aae235ad632",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "state": "landed",
+   "words": "Brought up to cf1691d: on main, main's build follows"
   }
  },
  "canary": "Collaudo",
- "canarySince": "2026-12-25T16:29:56Z",
- "checked": "2026-12-25T21:34:31Z",
- "kit": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
+ "checked": "2026-12-25T22:12:28Z",
+ "kit": "836d0a9669f39ec8d19ab4e429b2d1e91903d90c",
  "problem": null,
- "releaseAt": null,
- "stage": "testing"
+ "releaseAt": "2026-12-25T23:52:00Z",
+ "stage": "testing",
+ "tried": "e141fdbb8153903435396a8070baa2b6f3b63c2d"
 }
