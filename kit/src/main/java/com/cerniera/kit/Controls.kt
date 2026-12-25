@@ -28,8 +28,8 @@ import kotlin.math.abs
 const val SECONDARY = "secondary"
 
 /** A text view in the Kit's type: [size] in sp, [weight] for Jost, or the display face. */
-fun Context.text(s: CharSequence, size: Float, color: Int = Kit.INK, weight: Int = 400, displayFace: Boolean = false) =
-    TextView(this).apply {
+fun Context.text(s: CharSequence, size: Float, color: Int = Kit.INK, weight: Int = 400, displayFace: Boolean = false): TextView =
+    Lettering(this).apply {
         text = s
         textSize = size
         setTextColor(color)
@@ -37,6 +37,71 @@ fun Context.text(s: CharSequence, size: Float, color: Int = Kit.INK, weight: Int
         includeFontPadding = false
         setLineSpacing(0f, 1.28f)
     }
+
+/**
+ * Words that keep the family's face (25 Dec 2026). On the Fold a page was seen in the phone's own font
+ * while a sheet opened over it kept Cerniera's: a phone can hand its font to views already on screen
+ * when its configuration changes. So the face is set again after every such change.
+ */
+private class Lettering(c: Context) : TextView(c) {
+    private var face: android.graphics.Typeface? = null
+    private var landed: android.graphics.Typeface? = null
+    private var changing = false
+
+    /** Whatever face an app gives these words is theirs; one that arrives with a configuration change is not. */
+    override fun setTypeface(tf: android.graphics.Typeface?) { if (!changing) face = tf; super.setTypeface(tf); landed = paint?.typeface }
+
+    override fun onConfigurationChanged(c: android.content.res.Configuration?) {
+        changing = true
+        super.onConfigurationChanged(c)
+        changing = false
+        face?.let { super.setTypeface(it); landed = paint.typeface }
+    }
+
+    /** By whatever road another face came, it is put right before it is measured or seen. */
+    private fun keep() { face?.let { if (paint.typeface !== landed) { super.setTypeface(it); landed = paint.typeface } } }
+    private val ink = android.graphics.Rect()
+
+    /**
+     * A last letter whose arm leans past its own width ("only") was shaved by the edge of its box:
+     * Android measures how far the words advance, not how far they are drawn. The box is widened to
+     * the drawn edge, where there is room.
+     */
+    override fun onMeasure(w: Int, h: Int) {
+        keep(); super.onMeasure(w, h)
+        val words = text ?: return
+        if (words.isEmpty() || words.length > 80 || lineCount != 1 || MeasureSpec.getMode(w) == MeasureSpec.EXACTLY) return
+        val s = words.toString()
+        paint.getTextBounds(s, 0, s.length, ink)
+        val over = kotlin.math.ceil(ink.right - paint.measureText(s)).toInt() + 1
+        val room = if (MeasureSpec.getMode(w) == MeasureSpec.AT_MOST) MeasureSpec.getSize(w) - measuredWidth else over
+        val more = minOf(over, room)
+        if (more > 0) setMeasuredDimension(measuredWidth + more, measuredHeight)
+    }
+    override fun onDraw(c: Canvas) { keep(); super.onDraw(c) }
+}
+
+/** The same for words being typed. */
+private class LetteringField(c: Context) : android.widget.EditText(c) {
+    private var face: android.graphics.Typeface? = null
+    private var landed: android.graphics.Typeface? = null
+    private var changing = false
+
+    /** Whatever face an app gives these words is theirs; one that arrives with a configuration change is not. */
+    override fun setTypeface(tf: android.graphics.Typeface?) { if (!changing) face = tf; super.setTypeface(tf); landed = paint?.typeface }
+
+    override fun onConfigurationChanged(c: android.content.res.Configuration?) {
+        changing = true
+        super.onConfigurationChanged(c)
+        changing = false
+        face?.let { super.setTypeface(it); landed = paint.typeface }
+    }
+
+    /** By whatever road another face came, it is put right before it is measured or seen. */
+    private fun keep() { face?.let { if (paint.typeface !== landed) { super.setTypeface(it); landed = paint.typeface } } }
+    override fun onMeasure(w: Int, h: Int) { keep(); super.onMeasure(w, h) }
+    override fun onDraw(c: Canvas) { keep(); super.onDraw(c) }
+}
 
 /** The small tracked capitals in champagne that head a section. */
 fun Context.eyebrow(s: String) = text(s.uppercase(), 11.5f, Kit.CHAMPAGNE, 500).apply {
@@ -233,6 +298,8 @@ class Row(ctx: Context, title: String, sub: String? = null, end: View? = null, o
         if (sub == null) subView.visibility = GONE
         addView(words, LayoutParams(0, -2, 1f))
         end?.let { addView(it, LayoutParams(-2, -2).apply { marginStart = ctx.px(12) }) }
+        // A switch is called by its row's name
+        (end as? Toggle)?.contentDescription = title
         if (onTap != null) {
             isClickable = true
             setOnClickListener { performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); onTap() }
@@ -256,6 +323,12 @@ class Toggle(ctx: Context, on: Boolean, private val changed: (Boolean) -> Unit) 
         isClickable = true
         contentDescription = "Switch"
         setOnClickListener { set(!this.on, animate = true); performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); changed(this.on) }
+    }
+
+    /** TalkBack says what it is and which way it stands. */
+    override fun onInitializeAccessibilityNodeInfo(n: android.view.accessibility.AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(n)
+        n.className = "android.widget.Switch"; n.isCheckable = true; n.isChecked = on
     }
 
     fun set(v: Boolean, animate: Boolean = false) {
@@ -319,6 +392,7 @@ class Segmented(ctx: Context, private val options: List<String>, selected: Int, 
                 gravity = Gravity.CENTER
                 setPadding(ctx.px(6), 0, ctx.px(6), 0)
                 minHeight = ctx.px(48)
+                isSelected = i == index
                 setOnClickListener { choose(i); performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
             }
             labels += t
@@ -340,9 +414,9 @@ class Segmented(ctx: Context, private val options: List<String>, selected: Int, 
         val fromL = thumbX; val fromR = if (thumbR < 0f) thumbX + segW() else thumbR
         val toL = paddingLeft + segW() * i; val toR = toL + segW()
         val forward = i > index
-        labels[index].setTextColor(Kit.INK)
+        labels[index].setTextColor(Kit.INK); labels[index].isSelected = false
         index = i
-        labels[i].setTextColor(Kit.GROUND)
+        labels[i].setTextColor(Kit.GROUND); labels[i].isSelected = true
         ValueAnimator.ofFloat(0f, 1f).apply {
             duration = Kit.GLIDE
             addUpdateListener {
@@ -361,7 +435,8 @@ class Segmented(ctx: Context, private val options: List<String>, selected: Int, 
     /** Selects without telling the listener, for when the choice is changed elsewhere. */
     fun select(i: Int) {
         if (i == index) return
-        labels[index].setTextColor(Kit.INK); index = i; labels[i].setTextColor(Kit.GROUND)
+        labels[index].setTextColor(Kit.INK); labels[index].isSelected = false
+        index = i; labels[i].setTextColor(Kit.GROUND); labels[i].isSelected = true
         thumbX = paddingLeft + segW() * i; thumbR = -1f; invalidate()
     }
 
@@ -404,6 +479,7 @@ class ChoiceList(ctx: Context, items: List<Triple<String, String, (Canvas, RectF
     private fun choose(i: Int) { if (i == index) return; index = i; paintRows(); picked(i) }
 
     private fun paintRows() = rows.forEachIndexed { i, v ->
+        v.isSelected = i == index
         v.background = rounded(Kit.SURFACE, context.px(20).toFloat(), if (i == index) Kit.CHAMPAGNE else Kit.HAIRLINE, context.px(if (i == index) 1.5f else 1f))
     }
 }
@@ -555,6 +631,7 @@ class Chips(ctx: Context, options: List<String>, selected: Int, private val pick
 
     private fun paint() = chips.forEachIndexed { i, c ->
         val on = i == index
+        c.isSelected = on
         c.setTextColor(if (on) Kit.GROUND else Kit.INK)
         c.background = rounded(if (on) Kit.CHAMPAGNE else Kit.RAISED, context.px(20).toFloat())
     }
@@ -574,7 +651,7 @@ fun Context.figure(value: String, label: String, color: Int = Kit.INK): LinearLa
 
 /** A text field in the Kit's type on a raised surface; [numeric] brings up the number pad. */
 fun Context.field(hint: String, value: String = "", numeric: Boolean = false, decimal: Boolean = false): android.widget.EditText =
-    android.widget.EditText(this).apply {
+    LetteringField(this).apply {
         setText(value)
         this.hint = hint
         textSize = 16f
