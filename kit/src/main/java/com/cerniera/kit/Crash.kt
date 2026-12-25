@@ -31,7 +31,8 @@ object Crash {
         val version = runCatching { c.packageManager.getPackageInfo(c.packageName, 0).versionName }.getOrNull()
         val report = "$appName $version · ${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n" +
             "$where\n\n" + android.util.Log.getStackTraceString(e).lines().take(60).joinToString("\n")
-        file(c).writeText(report)
+        // Before the phone's first unlock there is nowhere to keep it, and that must never be a second failure
+        runCatching { file(c).writeText(report) }
     }
 
     /** Shows the last crash, if there is one. Returns true when it did. */
