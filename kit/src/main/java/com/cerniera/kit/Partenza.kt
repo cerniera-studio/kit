@@ -461,7 +461,11 @@ class PartenzaProvider : ContentProvider() {
     override fun update(uri: Uri, values: ContentValues?, selection: String?, args: Array<out String>?) = 0
 
     companion object {
-        /** Cielo reads only the landing (Approdo, 10 Dec 2026): the weather at the next event's place. */
-        val READERS = setOf("com.fergusonconsultancy.foldtaskbar", "com.fergusonconsultancy.foldwidgets", "com.fergusonconsultancy.cielo")
+        /**
+         * Cielo reads only the landing (Approdo, 10 Dec 2026): the weather at the next event's place.
+         * Cielo goes by two names: com.fergusonconsultancy.cielo from Officina, com.cerniera.cielo
+         * from Google Play (Mechack's choice, 25 Dec 2026: the Play version alone takes the new name).
+         */
+        val READERS = setOf("com.fergusonconsultancy.foldtaskbar", "com.fergusonconsultancy.foldwidgets", "com.fergusonconsultancy.cielo", "com.cerniera.cielo")
     }
 }
