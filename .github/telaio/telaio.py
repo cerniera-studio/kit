@@ -8,13 +8,18 @@ Each run (on a push to Kit main, every 15 minutes, or from Officina's Release):
 2. Works out where each app stands. A pin with only text changes behind it (nothing under kit/kit,
    the only folder apps build) counts as current: rebuilding 13 apps for a CLAUDE.md line changes
    nothing in any of them. A pin holding Kit commits that aren't on Kit main is never moved.
-3. Collaudo goes first. A Kit change is brought up there, and the rest follow once Collaudo has had it
-   on main for 24 hours, or sooner when Mechack taps Release in Officina.
+3. Collaudo goes first. The rest only ever get a Kit that Collaudo's main already has. Each app's day of
+   waiting starts when Collaudo first landed something that app hasn't got, and a newer Kit change never
+   starts it again (25 Dec 2026: on a busy day every change reset one shared clock, so nothing moved and
+   Fold Taskbar fell 35 commits behind). Release in Officina skips the wait.
 4. A bring-up is the same as Telaio's tap: a branch `telaio-kit-<sha>` from the app's main whose only
    commit moves the `kit` gitlink; the app's CI runs there (started by hand when its build only runs on
    main); once every run is green it is merged into main and the branch removed. A red run, or a merge
    conflict, leaves it on the branch and main untouched.
 5. Writes where everything stands to telaio.json on Kit's `telaio-state` branch, which Officina reads.
+
+6. While a bring-up is being checked, the run stays and looks again every few minutes, so it lands when
+   it goes green. GitHub starts a "every 15 minutes" schedule only every few hours (25 Dec 2026).
 
 Pause is GitHub's own: Officina disables this workflow, and nothing runs until it is enabled again.
 
@@ -39,6 +44,9 @@ PREFIX = "telaio-kit-"
 WAIT_HOURS = 24
 # A bring-up branch with no run on it after this long gets its build started by hand
 DISPATCH_AFTER_MIN = 4
+# How long one run stays with the bring-ups under way, and how often it looks
+STAY_MIN = 75
+LOOK_EVERY_MIN = 5
 STATE_BRANCH = "telaio-state"
 STATE_FILE = "telaio.json"
 
@@ -68,6 +76,8 @@ class App:
     stand: str
     behind: int = 0
     lifts: list = field(default_factory=list)
+    # Hours since Collaudo's main first held something this app hasn't got; None when it has all of it
+    owed_h: float | None = None
 
 
 def next_step(runs) -> str:
@@ -81,21 +91,36 @@ def next_step(runs) -> str:
     return "MERGE"
 
 
-def plan(apps: list[App], kit_main: str, canary_since_h: float | None, release: bool) -> dict:
+def owed_since(landings: list[float], moved: float | None) -> float | None:
+    """
+    When an app's day began: the first time Collaudo's main moved its Kit after this app last moved its
+    own. Later Collaudo landings don't change the answer. landings: epoch seconds, any order.
+    """
+    if not landings:
+        return None
+    later = [t for t in landings if moved is None or t > moved]
+    return min(later) if later else max(landings)
+
+
+def plan(apps: list[App], kit_main: str, tried: str | None, release: bool) -> dict:
     """
     What to do this run, and where everything stands.
-    canary_since_h: hours since Collaudo's main last moved its Kit pin (None if unknown).
+    tried: the Kit commit on Collaudo's main, the newest one the rest may have.
     Returns {"actions": [...], "stage": ..., "apps": {repo: {...}}}.
-    Actions: ("lift", repo), ("dispatch", repo, branch), ("merge", repo, branch, kit), ("tidy", repo, branch).
+    Actions: ("lift", repo, kit), ("dispatch", repo, branch), ("merge", repo, branch, kit), ("tidy", repo, branch).
     """
     actions: list[tuple] = []
     status: dict[str, dict] = {}
     by = {a.repo: a for a in apps}
     canary = by.get(CANARY)
 
+    def target(a: App) -> str:
+        """The Kit an app is brought up to: Kit main for Collaudo, Collaudo's own for the rest."""
+        return kit_main if a.repo == CANARY or canary is None or not tried else tried
+
     # Bring-ups already under way land whatever the stage: they were started for a reason.
     # The one that speaks for an app: any still in flight (whatever Kit it pins: it lands first, and a
-    # next one follows only if the app is still behind), else a red one for Kit main itself. A red one
+    # next one follows only if the app is still behind), else a red one for the Kit it is due. A red one
     # for an older Kit doesn't stop a new bring-up: the newer Kit may be the fix.
     open_for: dict[str, Lift] = {}
     for a in apps:
@@ -106,12 +131,12 @@ def plan(apps: list[App], kit_main: str, canary_since_h: float | None, release: 
             elif step == "WAIT" and not l.runs and l.age_min >= DISPATCH_AFTER_MIN:
                 actions.append(("dispatch", a.repo, l.branch))
         live = [l for l in a.lifts if next_step(l.runs) != "FAILED"]
-        red = [l for l in a.lifts if next_step(l.runs) == "FAILED" and l.kit == kit_main]
+        red = [l for l in a.lifts if next_step(l.runs) == "FAILED" and l.kit in (kit_main, target(a))]
         if live or red:
             open_for[a.repo] = max(live, key=lambda l: -l.age_min) if live else red[0]
 
     def lifting(a: App) -> dict | None:
-        """Where an app's newest bring-up stands, if it has one for Kit main."""
+        """Where an app's newest bring-up stands, if it has one that counts."""
         l = open_for.get(a.repo)
         if l is None:
             return None
@@ -130,7 +155,8 @@ def plan(apps: list[App], kit_main: str, canary_since_h: float | None, release: 
     elif canary.stand == "behind":
         stage = "testing"
     elif canary.stand in ("current", "quiet"):
-        stage = "released" if release or (canary_since_h is not None and canary_since_h >= WAIT_HOURS) else "waiting"
+        stage = "waiting" if any(a.repo != CANARY and a.stand == "behind" and a.repo not in open_for and a.owed_h is not None
+                                 and a.owed_h < WAIT_HOURS and not release for a in apps) else "released"
     else:
         stage = "held"
 
@@ -151,14 +177,21 @@ def plan(apps: list[App], kit_main: str, canary_since_h: float | None, release: 
         elif live:
             s.update(live)
         else:
-            go = a.repo == CANARY or stage == "released" or canary is None
-            if go:
-                actions.append(("lift", a.repo))
-                s.update(state="lifting", words="Being brought up to Kit main")
-            elif stage == "held":
-                s.update(state="waiting", words=f"Waiting: {CANARY}'s bring-up went red")
+            if a.owed_h is not None and a.repo != CANARY:
+                s["owedH"] = a.owed_h
+            if a.repo == CANARY or canary is None:
+                go = True
             else:
-                s.update(state="waiting", words=f"Waiting for {CANARY} to have it first")
+                go = stage != "held" and a.owed_h is not None and (release or a.owed_h >= WAIT_HOURS)
+            if go:
+                actions.append(("lift", a.repo, target(a)))
+                s.update(state="lifting", words="Being brought up")
+            elif stage == "held":
+                s.update(state="waiting", words=f"Waiting: {CANARY}'s bring-up needs a look first")
+            elif a.owed_h is None:
+                s.update(state="waiting", words=f"Waiting for {CANARY} to try the newest Kit")
+            else:
+                s.update(state="waiting", words=f"In the queue: {CANARY} has tried it")
         status[a.repo] = s
 
     # A newer bring-up superseding an older red one: the older branch goes once the newer one lands
@@ -274,27 +307,41 @@ def read_studio(gh: GH):
             rs = [(w["name"], w["status"], w["conclusion"]) for w in (runs or {}).get("workflow_runs", [])]
             lifts.append(Lift(branch, sha, kit, (now - made) / 60, rs))
         apps.append(App(name, pin, stand, behind, lifts))
-    return kit_main, apps
+
+    # What Collaudo's main has already tried, and since when each app has been owed it
+    canary = next((a for a in apps if a.repo == CANARY), None)
+    tried = canary.pin if canary and canary.stand in ("current", "quiet", "behind") else None
+    if tried:
+        landings = pin_moves(gh, CANARY, 100)
+        for a in apps:
+            if a.repo == CANARY or a.stand != "behind" or a.pin == tried:
+                continue
+            if (a.pin, tried) not in compares:
+                c, cmp = gh.get(f"/repos/{ORG}/{KIT}/compare/{a.pin}...{tried}")
+                compares[(a.pin, tried)] = cmp if c == 200 else None
+            if stand_of(a.pin, tried, compares[(a.pin, tried)])[0] != "behind":
+                continue
+            since = owed_since(landings, next(iter(pin_moves(gh, a.repo, 1)), None))
+            a.owed_h = max(0.0, (now - since) / 3600) if since is not None else None
+    return kit_main, tried, apps
 
 
-def canary_since(gh: GH) -> float | None:
-    """Hours since Collaudo's main last changed its Kit pin."""
-    c, commits = gh.get(f"/repos/{ORG}/{CANARY}/commits?sha=main&path=kit&per_page=1")
-    if c != 200 or not commits:
-        return None
-    return (time.time() - ts(commits[0]["commit"]["committer"]["date"])) / 3600
+def pin_moves(gh: GH, repo: str, n: int) -> list[float]:
+    """When a repo's main moved its Kit pin, newest first."""
+    c, commits = gh.get(f"/repos/{ORG}/{repo}/commits?sha=main&path=kit&per_page={n}")
+    return [ts(x["commit"]["committer"]["date"]) for x in commits] if c == 200 and commits else []
 
 
-def lift(gh: GH, repo: str, kit_main: str) -> str:
-    branch = PREFIX + kit_main[:7]
+def lift(gh: GH, repo: str, kit: str) -> str:
+    branch = PREFIX + kit[:7]
     _, ref = gh.get(f"/repos/{ORG}/{repo}/git/ref/heads/main")
     main = ref["object"]["sha"]
     _, commit = gh.get(f"/repos/{ORG}/{repo}/git/commits/{main}")
     _, tree = gh.call("POST", f"/repos/{ORG}/{repo}/git/trees", {
         "base_tree": commit["tree"]["sha"],
-        "tree": [{"path": "kit", "mode": "160000", "type": "commit", "sha": kit_main}]})
+        "tree": [{"path": "kit", "mode": "160000", "type": "commit", "sha": kit}]})
     _, new = gh.call("POST", f"/repos/{ORG}/{repo}/git/commits", {
-        "message": f"Kit up to {kit_main[:7]}, Kit main (Telaio, automatic)",
+        "message": f"Kit up to {kit[:7]} (Telaio, automatic)",
         "tree": tree["sha"], "parents": [main]})
     code, _ = gh.call("POST", f"/repos/{ORG}/{repo}/git/refs",
                       {"ref": f"refs/heads/{branch}", "sha": new["sha"]}, ok=(201, 422))
@@ -359,14 +406,24 @@ def main() -> int:
             write_state(own, slug, {"checked": iso(now), "stage": "notoken", "problem": msg, "apps": {}})
         return 1
     gh = GH(token)
-    kit_main, apps = read_studio(gh)
-    since = canary_since(gh)
-    p = plan(apps, kit_main, since, release)
+    until = now + STAY_MIN * 60
+    while True:
+        busy = one_pass(gh, own, slug, release)
+        if not busy or time.time() + LOOK_EVERY_MIN * 60 > until:
+            return 0
+        time.sleep(LOOK_EVERY_MIN * 60)
+
+
+def one_pass(gh: GH, own: str, slug: str, release: bool) -> bool:
+    """Reads, plans, acts and writes the state once. True while a bring-up is still being checked."""
+    now = time.time()
+    kit_main, tried, apps = read_studio(gh)
+    p = plan(apps, kit_main, tried, release)
     done = []
     for a in p["actions"]:
         try:
             if a[0] == "lift":
-                b = lift(gh, a[1], kit_main)
+                b = lift(gh, a[1], a[2])
                 p["apps"][a[1]].update(state="lifting", branch=b, words=f"Waiting for its build to start on {b}")
             elif a[0] == "dispatch":
                 dispatch(gh, a[1], a[2])
@@ -375,8 +432,8 @@ def main() -> int:
                 if a[1] in p["apps"]:
                     if r == "conflict":
                         p["apps"][a[1]].update(state="conflict", branch=a[2], words=f"Green, but main changed the Kit meanwhile, so {a[2]} no longer merges; it is left on the branch")
-                    elif a[3] == kit_main:
-                        p["apps"][a[1]].update(state="landed", words=f"Brought up to {kit_main[:7]}: on main, main's build follows")
+                    elif p["apps"][a[1]]["state"] == "landing":
+                        p["apps"][a[1]].update(state="landed", words=f"Brought up to {a[3][:7]}: on main, main's build follows")
             elif a[0] == "tidy":
                 gh.call("DELETE", f"/repos/{ORG}/{a[1]}/git/refs/heads/{a[2]}", ok=(204, 404, 422))
             done.append(" ".join(a[:3]))
@@ -384,16 +441,23 @@ def main() -> int:
             print(f"{a}: {e}", file=sys.stderr)
             if a[1] in p["apps"]:
                 p["apps"][a[1]].update(state="error", words=f"Telaio couldn't {a[0]} it: {e}")
+    dues = []
+    for s in p["apps"].values():
+        owed = s.pop("owedH", None)
+        if owed is not None and s["state"] == "waiting":
+            # To the minute: the state is written only when it changes, and this never drifts
+            due = round((now + (WAIT_HOURS - owed) * 3600) / 60) * 60
+            s["due"] = iso(due)
+            dues.append(due)
     state = {
-        "checked": iso(now), "kit": kit_main, "stage": p["stage"], "canary": CANARY,
-        "canarySince": iso(now - since * 3600) if since is not None else None,
-        "releaseAt": iso(now + (WAIT_HOURS - since) * 3600) if since is not None and p["stage"] == "waiting" else None,
+        "checked": iso(now), "kit": kit_main, "tried": tried, "stage": p["stage"], "canary": CANARY,
+        "releaseAt": iso(min(dues)) if dues else None,
         "apps": p["apps"], "problem": None,
     }
-    print(json.dumps({"stage": p["stage"], "done": done}, indent=1))
+    print(json.dumps({"stage": p["stage"], "done": done}, indent=1), flush=True)
     if own:
         write_state(own, slug, state)
-    return 0
+    return any(s["state"] in ("lifting", "landing", "landed") for s in p["apps"].values())
 
 
 if __name__ == "__main__":

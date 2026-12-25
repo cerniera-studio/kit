@@ -1,17 +1,18 @@
 """Telaio's rules, with no network: python3 -m unittest discover -s .github/telaio"""
 import unittest
 
-from telaio import App, Lift, builds_apps, next_step, plan, stand_of
+from telaio import App, Lift, builds_apps, next_step, owed_since, plan, stand_of
 
 MAIN = "f" * 40
 OLD = "a" * 40
+TRIED = "c" * 40
 GREEN = [("Build APK", "completed", "success"), ("Shapes test", "completed", "success")]
 RED = [("Build APK", "completed", "failure")]
 RUNNING = [("Build APK", "in_progress", None)]
 
 
-def app(repo, stand="behind", lifts=()):
-    return App(repo, OLD if stand != "current" else MAIN, stand, 2 if stand == "behind" else 0, list(lifts))
+def app(repo, stand="behind", lifts=(), owed=None):
+    return App(repo, OLD if stand != "current" else MAIN, stand, 2 if stand == "behind" else 0, list(lifts), owed)
 
 
 def acts(p, kind):
@@ -56,41 +57,74 @@ class Steps(unittest.TestCase):
         self.assertEqual(next_step([("Shapes test", "completed", "success")]), "WAIT")
 
 
+class Clock(unittest.TestCase):
+    def test_a_newer_kit_never_restarts_the_day(self):
+        # 25 Dec 2026: Collaudo took four Kits in one day, and one shared clock started again each time
+        self.assertEqual(owed_since([100, 200, 300, 400], 50), 100)
+        self.assertEqual(owed_since([400, 100], 50), owed_since([100], 50))
+
+    def test_the_day_begins_after_the_apps_own_last_move(self):
+        self.assertEqual(owed_since([100, 200, 300], 150), 200)
+
+    def test_unknowns(self):
+        self.assertIsNone(owed_since([], 50))
+        self.assertEqual(owed_since([100, 200], None), 100)
+        # Pinned by hand to an older Kit after Collaudo's last move
+        self.assertEqual(owed_since([100, 200], 900), 200)
+
+
 class Canary(unittest.TestCase):
     def test_collaudo_goes_first(self):
-        p = plan([app("Collaudo"), app("Solco"), app("Cielo")], MAIN, None, False)
+        p = plan([app("Collaudo"), app("Solco"), app("Cielo")], MAIN, OLD, False)
         self.assertEqual(p["stage"], "testing")
-        self.assertEqual(acts(p, "lift"), [("lift", "Collaudo")])
+        self.assertEqual(acts(p, "lift"), [("lift", "Collaudo", MAIN)])
         self.assertEqual(p["apps"]["Solco"]["state"], "waiting")
 
     def test_rest_wait_a_day(self):
-        p = plan([app("Collaudo", "current"), app("Solco")], MAIN, 5.0, False)
+        p = plan([app("Collaudo", "current"), app("Solco", owed=5.0)], MAIN, MAIN, False)
         self.assertEqual(p["stage"], "waiting")
         self.assertEqual(acts(p, "lift"), [])
 
     def test_rest_follow_after_a_day(self):
-        p = plan([app("Collaudo", "current"), app("Solco"), app("Cielo")], MAIN, 24.5, False)
+        p = plan([app("Collaudo", "current"), app("Solco", owed=24.5), app("Cielo", owed=30)], MAIN, MAIN, False)
         self.assertEqual(p["stage"], "released")
-        self.assertEqual(sorted(acts(p, "lift")), [("lift", "Cielo"), ("lift", "Solco")])
+        self.assertEqual(sorted(acts(p, "lift")), [("lift", "Cielo", MAIN), ("lift", "Solco", MAIN)])
+
+    def test_due_apps_go_while_collaudo_tries_a_newer_one(self):
+        # They get the Kit Collaudo already has, never the one it is still trying
+        p = plan([app("Collaudo"), app("Solco", owed=25)], MAIN, TRIED, False)
+        self.assertEqual(sorted(acts(p, "lift")), [("lift", "Collaudo", MAIN), ("lift", "Solco", TRIED)])
+
+    def test_each_app_has_its_own_day(self):
+        p = plan([app("Collaudo", "current"), app("Solco", owed=25), app("Cielo", owed=2)], MAIN, MAIN, False)
+        self.assertEqual(acts(p, "lift"), [("lift", "Solco", MAIN)])
+        self.assertEqual(p["stage"], "waiting")
 
     def test_release_skips_the_wait(self):
-        p = plan([app("Collaudo", "quiet"), app("Solco")], MAIN, 1.0, True)
-        self.assertEqual(acts(p, "lift"), [("lift", "Solco")])
+        p = plan([app("Collaudo", "quiet"), app("Solco", owed=1.0)], MAIN, TRIED, True)
+        self.assertEqual(acts(p, "lift"), [("lift", "Solco", TRIED)])
 
     def test_release_never_skips_collaudo(self):
-        p = plan([app("Collaudo"), app("Solco")], MAIN, None, True)
-        self.assertEqual(acts(p, "lift"), [("lift", "Collaudo")])
+        # Solco has all Collaudo has tried: there is nothing safe to give it yet
+        p = plan([app("Collaudo"), app("Solco")], MAIN, OLD, True)
+        self.assertEqual(acts(p, "lift"), [("lift", "Collaudo", MAIN)])
+
+    def test_red_for_the_kit_it_is_due_isnt_tried_again(self):
+        red = Lift("telaio-kit-ccccccc", "1" * 40, TRIED, 30, RED)
+        p = plan([app("Collaudo"), app("Solco", lifts=[red], owed=30)], MAIN, TRIED, False)
+        self.assertEqual(acts(p, "lift"), [("lift", "Collaudo", MAIN)])
+        self.assertEqual(p["apps"]["Solco"]["state"], "red")
 
     def test_red_collaudo_holds_everyone(self):
         red = Lift("telaio-kit-fffffff", "1" * 40, MAIN, 30, RED)
-        p = plan([app("Collaudo", lifts=[red]), app("Solco")], MAIN, None, True)
+        p = plan([app("Collaudo", lifts=[red]), app("Solco", owed=40)], MAIN, OLD, True)
         self.assertEqual(p["stage"], "held")
         self.assertEqual(acts(p, "lift"), [])
         self.assertEqual(p["apps"]["Collaudo"]["state"], "red")
 
     def test_no_lift_while_one_is_running(self):
         running = Lift("telaio-kit-fffffff", "1" * 40, MAIN, 10, RUNNING)
-        p = plan([app("Collaudo", lifts=[running])], MAIN, None, False)
+        p = plan([app("Collaudo", lifts=[running])], MAIN, OLD, False)
         self.assertEqual(acts(p, "lift"), [])
         self.assertEqual(p["apps"]["Collaudo"]["state"], "lifting")
 
@@ -98,40 +132,40 @@ class Canary(unittest.TestCase):
 class Landing(unittest.TestCase):
     def test_green_lift_merges_whatever_the_stage(self):
         green = Lift("telaio-kit-aaaaaaa", "2" * 40, OLD, 60, GREEN)
-        p = plan([app("Collaudo"), app("Solco", lifts=[green])], MAIN, None, False)
+        p = plan([app("Collaudo"), app("Solco", lifts=[green])], MAIN, OLD, False)
         self.assertIn(("merge", "Solco", "telaio-kit-aaaaaaa", OLD), p["actions"])
 
     def test_build_started_by_hand_when_none_ran(self):
         quiet = Lift("telaio-kit-fffffff", "3" * 40, MAIN, 30, [])
-        p = plan([app("Collaudo", "current"), app("Solco", lifts=[quiet])], MAIN, 30, False)
+        p = plan([app("Collaudo", "current"), app("Solco", lifts=[quiet])], MAIN, MAIN, False)
         self.assertIn(("dispatch", "Solco", "telaio-kit-fffffff"), p["actions"])
         self.assertEqual(acts(p, "lift"), [])
 
     def test_open_lift_for_older_kit_is_waited_for(self):
         # Solco on 12 Dec: yesterday's bring-up to f442862 never got a run; Kit main has moved on
         stale = Lift("telaio-kit-aaaaaaa", "3" * 40, OLD, 1773, [])
-        p = plan([app("Collaudo", "quiet"), app("Solco", lifts=[stale])], MAIN, 29.5, False)
+        p = plan([app("Collaudo", "quiet"), app("Solco", lifts=[stale])], MAIN, TRIED, False)
         self.assertEqual(p["actions"], [("dispatch", "Solco", "telaio-kit-aaaaaaa")])
         self.assertEqual(p["apps"]["Solco"]["state"], "lifting")
 
     def test_red_lift_for_older_kit_doesnt_block_a_new_one(self):
         red = Lift("telaio-kit-aaaaaaa", "3" * 40, OLD, 900, RED)
-        p = plan([app("Collaudo", "quiet"), app("Solco", lifts=[red])], MAIN, 30, False)
-        self.assertIn(("lift", "Solco"), p["actions"])
+        p = plan([app("Collaudo", "quiet"), app("Solco", lifts=[red], owed=30)], MAIN, MAIN, False)
+        self.assertIn(("lift", "Solco", MAIN), p["actions"])
 
     def test_no_dispatch_in_the_first_minutes(self):
         fresh = Lift("telaio-kit-fffffff", "3" * 40, MAIN, 1, [])
-        p = plan([app("Solco", lifts=[fresh])], MAIN, None, False)
+        p = plan([app("Solco", lifts=[fresh])], MAIN, OLD, False)
         self.assertEqual(acts(p, "dispatch"), [])
 
     def test_older_red_branch_tidied_when_newer_lands(self):
         old = Lift("telaio-kit-aaaaaaa", "4" * 40, OLD, 900, RED)
         new = Lift("telaio-kit-fffffff", "5" * 40, MAIN, 30, GREEN)
-        p = plan([app("Collaudo", "current"), app("Solco", lifts=[old, new])], MAIN, 30, False)
+        p = plan([app("Collaudo", "current"), app("Solco", lifts=[old, new])], MAIN, MAIN, False)
         self.assertIn(("tidy", "Solco", "telaio-kit-aaaaaaa"), p["actions"])
 
     def test_kit_branch_and_current_left_alone(self):
-        p = plan([app("Collaudo", "current"), app("Nodo", "kitbranch"), app("Cielo", "quiet")], MAIN, 30, False)
+        p = plan([app("Collaudo", "current"), app("Nodo", "kitbranch"), app("Cielo", "quiet")], MAIN, MAIN, False)
         self.assertEqual(acts(p, "lift"), [])
         self.assertEqual(p["apps"]["Cielo"]["state"], "current")
         self.assertEqual(p["apps"]["Nodo"]["state"], "kitbranch")
