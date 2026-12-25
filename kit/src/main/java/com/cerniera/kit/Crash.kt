@@ -12,12 +12,18 @@ import java.io.File
 /**
  * Crashes, kept so they can be read and sent back from the phone. Call [install] from the app's
  * Application.onCreate and [show] at the top of the main Activity's onCreate: a report from the
- * last run is shown on the next open with Share, Copy and Try again.
+ * last run is shown on the next open with Share, Copy and Try again. When [show] returns true the Activity
+ * goes on to onStart, onResume and the rest with none of its own page made: each must allow for that.
  */
 object Crash {
     private fun file(c: Context) = File(c.filesDir, "crash.txt")
 
+    private var installed = false
+
+    /** Once for the whole process: an Activity made again (Try again, a new window) adds no second handler. */
     fun install(c: Context, appName: String) {
+        if (installed) return
+        installed = true
         val app = c.applicationContext
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
