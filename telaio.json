@@ -15,12 +15,12 @@
    "words": "Waiting for Collaudo to have it first"
   },
   "Collaudo": {
-   "behind": 8,
-   "branch": "telaio-kit-37d07e6",
-   "pin": "e6307e74d6d4fde3b112a857c5789eb999c83001",
+   "behind": 2,
+   "branch": "telaio-kit-e141fdb",
+   "pin": "37d07e6ffdbf5fd7dd681a965d9f9aae235ad632",
    "stand": "behind",
-   "state": "landing",
-   "words": "Green on telaio-kit-37d07e6: merging into main"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-e141fdb"
   },
   "Dorso": {
    "behind": 15,
@@ -65,11 +65,11 @@
    "words": "Waiting for Collaudo to have it first"
   },
   "fold-widgets": {
-   "behind": 6,
-   "pin": "9cbb6d35be5bc4111534739cc8242af9c3174b58",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 0,
+   "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "nodo": {
    "behind": 13,
@@ -94,8 +94,8 @@
   }
  },
  "canary": "Collaudo",
- "canarySince": "2026-12-25T02:21:10Z",
- "checked": "2026-12-25T16:06:32Z",
+ "canarySince": "2026-12-25T12:36:22Z",
+ "checked": "2026-12-25T16:29:59Z",
  "kit": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
  "problem": null,
  "releaseAt": null,
