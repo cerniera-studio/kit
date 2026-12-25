@@ -168,7 +168,7 @@ object WeatherCard {
         val tile = G.shape(s.w, s.h) == Grammar.Shape.TILE
         val top = if (tile) ins else G.eyebrow(c, canvas, s, "Weather", ins, ins, width, k)
         // The note whole, or not at all
-        val said = note.takeIf { !tile && G.fitsWhole(it, G.meta(c, k, 0), width, 2) }
+        val said = note.takeIf { !tile && spec.size != SizeClass.MICRO && G.fitsWhole(it, G.meta(c, k, 0), width, 2) }
         val restTop = G.statement(c, canvas, s, title, said, ins, s.h - ins, width, k)
         // The quiet sky, as large as the room between allows
         val room = restTop - top - G.GAP * k
