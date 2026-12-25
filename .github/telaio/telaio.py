@@ -21,6 +21,9 @@ Each run (on a push to Kit main, every 15 minutes, or from Officina's Release):
 6. While a bring-up is being checked, the run stays and looks again every few minutes, so it lands when
    it goes green. GitHub starts a "every 15 minutes" schedule only every few hours (25 Dec 2026).
 
+7. A check that fails is run once more before it counts as red: Collaudo's emulator walks sometimes fail
+   on good code (13, 23 and 25 Dec 2026), and a red Collaudo holds every other app back.
+
 Pause is GitHub's own: Officina disables this workflow, and nothing runs until it is enabled again.
 
 The rules (plan) are plain functions with no network, tested in test_telaio.py.
@@ -66,6 +69,7 @@ class Lift:
     kit: str  # the Kit commit its head pins
     age_min: float
     runs: list  # [(workflow name, status, conclusion)]
+    again: list = field(default_factory=list)  # ids of failed runs on their first attempt
 
 
 @dataclass
@@ -118,6 +122,13 @@ def plan(apps: list[App], kit_main: str, tried: str | None, release: bool) -> di
         """The Kit an app is brought up to: Kit main for Collaudo, Collaudo's own for the rest."""
         return kit_main if a.repo == CANARY or canary is None or not tried else tried
 
+    def step_of(a: App, l: Lift) -> str:
+        """next_step, but a first failure on a Kit that is still wanted is RETRY (or WAIT while others run)."""
+        step = next_step(l.runs)
+        if step != "FAILED" or not l.again or a.stand != "behind" or l.kit not in (kit_main, target(a)):
+            return step
+        return "RETRY" if all(s == "completed" for _, s, _ in l.runs) else "WAIT"
+
     # Bring-ups already under way land whatever the stage: they were started for a reason.
     # The one that speaks for an app: any still in flight (whatever Kit it pins: it lands first, and a
     # next one follows only if the app is still behind), else a red one for the Kit it is due. A red one
@@ -125,13 +136,15 @@ def plan(apps: list[App], kit_main: str, tried: str | None, release: bool) -> di
     open_for: dict[str, Lift] = {}
     for a in apps:
         for l in a.lifts:
-            step = next_step(l.runs)
+            step = step_of(a, l)
             if step == "MERGE":
                 actions.append(("merge", a.repo, l.branch, l.kit))
+            elif step == "RETRY":
+                actions.append(("retry", a.repo, l.branch, tuple(l.again)))
             elif step == "WAIT" and not l.runs and l.age_min >= DISPATCH_AFTER_MIN:
                 actions.append(("dispatch", a.repo, l.branch))
-        live = [l for l in a.lifts if next_step(l.runs) != "FAILED"]
-        red = [l for l in a.lifts if next_step(l.runs) == "FAILED" and l.kit in (kit_main, target(a))]
+        live = [l for l in a.lifts if step_of(a, l) != "FAILED"]
+        red = [l for l in a.lifts if step_of(a, l) == "FAILED" and l.kit in (kit_main, target(a))]
         if live or red:
             open_for[a.repo] = max(live, key=lambda l: -l.age_min) if live else red[0]
 
@@ -140,7 +153,9 @@ def plan(apps: list[App], kit_main: str, tried: str | None, release: bool) -> di
         l = open_for.get(a.repo)
         if l is None:
             return None
-        step = next_step(l.runs)
+        step = step_of(a, l)
+        if step == "RETRY":
+            return {"state": "lifting", "branch": l.branch, "words": f"A check failed on {l.branch}: trying it once more"}
         if step == "FAILED":
             return {"state": "red", "branch": l.branch, "words": f"A run failed on {l.branch}, so the Kit change is left there. Main is unchanged."}
         if step == "MERGE":
@@ -305,7 +320,9 @@ def read_studio(gh: GH):
             made = ts(commit["committer"]["date"])
             _, runs = gh.get(f"/repos/{ORG}/{name}/actions/runs?head_sha={sha}&per_page=30")
             rs = [(w["name"], w["status"], w["conclusion"]) for w in (runs or {}).get("workflow_runs", [])]
-            lifts.append(Lift(branch, sha, kit, (now - made) / 60, rs))
+            again = [w["id"] for w in (runs or {}).get("workflow_runs", [])
+                     if w["status"] == "completed" and w["conclusion"] in ("failure", "timed_out") and w.get("run_attempt", 1) < 2]
+            lifts.append(Lift(branch, sha, kit, (now - made) / 60, rs, again))
         apps.append(App(name, pin, stand, behind, lifts))
 
     # What Collaudo's main has already tried, and since when each app has been owed it
@@ -427,6 +444,9 @@ def one_pass(gh: GH, own: str, slug: str, release: bool) -> bool:
                 p["apps"][a[1]].update(state="lifting", branch=b, words=f"Waiting for its build to start on {b}")
             elif a[0] == "dispatch":
                 dispatch(gh, a[1], a[2])
+            elif a[0] == "retry":
+                for run in a[3]:
+                    gh.call("POST", f"/repos/{ORG}/{a[1]}/actions/runs/{run}/rerun-failed-jobs", ok=(201,))
             elif a[0] == "merge":
                 r = merge(gh, a[1], a[2], a[3])
                 if a[1] in p["apps"]:
