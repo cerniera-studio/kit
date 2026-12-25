@@ -8,19 +8,19 @@
    "words": "Waiting for Collaudo to have it first"
   },
   "Cielo": {
-   "behind": 9,
-   "pin": "9cbb6d35be5bc4111534739cc8242af9c3174b58",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "behind": 0,
+   "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "Collaudo": {
-   "behind": 5,
-   "branch": "telaio-kit-e141fdb",
-   "pin": "37d07e6ffdbf5fd7dd681a965d9f9aae235ad632",
+   "behind": 3,
+   "branch": "telaio-kit-cf1691d",
+   "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
-   "state": "landing",
-   "words": "Green on telaio-kit-e141fdb: merging into main"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-cf1691d"
   },
   "Dorso": {
    "behind": 18,
@@ -31,10 +31,11 @@
   },
   "Officina": {
    "behind": 31,
+   "branch": "telaio-kit-cf1691d",
    "pin": "b8e04f1cfbf8a56e91d3be265c05a45bac936830",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to have it first"
+   "state": "landed",
+   "words": "Brought up to cf1691d: on main, main's build follows"
   },
   "Riserva": {
    "behind": 18,
@@ -94,8 +95,8 @@
   }
  },
  "canary": "Collaudo",
- "canarySince": "2026-12-25T12:36:24Z",
- "checked": "2026-12-25T17:13:38Z",
+ "canarySince": "2026-12-25T16:29:56Z",
+ "checked": "2026-12-25T21:34:31Z",
  "kit": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
  "problem": null,
  "releaseAt": null,
