@@ -50,8 +50,8 @@
    "branch": "telaio-kit-e141fdb",
    "pin": "defc3a88051456dde5f1e602963a3dfc53928d31",
    "stand": "behind",
-   "state": "lifting",
-   "words": "Checks running on telaio-kit-e141fdb"
+   "state": "landed",
+   "words": "Brought up to e141fdb: on main, main's build follows"
   },
   "fold-motion": {
    "behind": 13,
@@ -99,7 +99,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-25T22:44:23Z",
+ "checked": "2026-12-25T23:00:04Z",
  "kit": "836d0a9669f39ec8d19ab4e429b2d1e91903d90c",
  "problem": null,
  "releaseAt": "2026-12-25T23:52:00Z",
