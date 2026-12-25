@@ -21,10 +21,12 @@ class Forecast(
     val aqi: Int? = null, val pollen: Pair<String, Double>? = null,
     /** Every hour from today's midnight, for Coro's words; null when the chances of rain are missing. */
     val sky: Coro.Hours? = null,
+    /** Whether its times are written on the 24-hour clock; null for whatever the phone is set to. */
+    val hours24: Boolean? = null,
 ) {
     companion object {
         /** Reads Open-Meteo's answer, as Fold Widgets fetches it or as Cielo keeps it (with yesterday at the front). */
-        fun parse(j: JSONObject): Forecast {
+        fun parse(j: JSONObject, hours24: Boolean? = null): Forecast {
             val cur = j.getJSONObject("current")
             val daily = j.getJSONObject("daily")
             val hourly = j.getJSONObject("hourly")
@@ -79,7 +81,7 @@ class Forecast(
                 dew = num(cur, "dew_point_2m"),
                 sunrise = rise?.optString(dk)?.takeIf { it.length >= 16 }, sunset = set?.optString(dk)?.takeIf { it.length >= 16 },
                 nextSunrise = rise?.optString(dk + 1)?.takeIf { it.length >= 16 },
-                aqi = aq?.let { num(it, "european_aqi")?.toInt() }, pollen = pollen, sky = sky,
+                aqi = aq?.let { num(it, "european_aqi")?.toInt() }, pollen = pollen, sky = sky, hours24 = hours24,
             )
         }
     }
@@ -157,6 +159,7 @@ object WeatherCard {
 
     /** Nothing to show yet: [title] says what is missing and [note] what to do. */
     fun empty(c: Context, canvas: Canvas, s: Surface, spec: Spec, title: String, note: String) {
+        if (spec.size == SizeClass.TALL_SLIVER) { emptySliver(c, canvas, s, spec.pad, title, note); return }
         // The family's empty state (rule 8, 27 Nov 2026): the label at the top, the statement and its
         // note resting on the foot, the sky's quiet form between. It had been a heading and a note
         // at the top of an otherwise empty card, the widget audit's weather fault.
@@ -164,7 +167,9 @@ object WeatherCard {
         val k = G.scale(s.w, s.h); val ins = spec.pad; val width = s.w - 2 * ins
         val tile = G.shape(s.w, s.h) == Grammar.Shape.TILE
         val top = if (tile) ins else G.eyebrow(c, canvas, s, "Weather", ins, ins, width, k)
-        val restTop = G.statement(c, canvas, s, title, if (tile) null else note, ins, s.h - ins, width, k)
+        // The note whole, or not at all
+        val said = note.takeIf { !tile && G.fitsWhole(it, G.meta(c, k, 0), width, 2) }
+        val restTop = G.statement(c, canvas, s, title, said, ins, s.h - ins, width, k)
         // The quiet sky, as large as the room between allows
         val room = restTop - top - G.GAP * k
         if (room > 28f * k) {
@@ -173,6 +178,25 @@ object WeatherCard {
             val faint = (s.ink(gx, gy) and 0x00FFFFFF) or 0x40000000
             Skies.sky(canvas, Skies.Sky.PARTLY, true, gx, gy, g, faint, (s.accent(gx, gy) and 0x00FFFFFF) or 0x66000000)
         }
+    }
+
+    /** One column wide: the quiet sky, then the words down the middle, set small enough to stand whole. */
+    private fun emptySliver(c: Context, cv: Canvas, s: Surface, p: Float, title: String, note: String) {
+        val w = s.w - 2 * p; val cx = s.w / 2
+        val (tp, tl) = Sliver.set(c, title, s.ink(cx, s.h * 0.6f), w, 3, listOf(14f, 13f, 12f, 11f, 10f, 9.5f), 600)
+        val small = listOf(11.5f, 11f, 10.5f, 10f).map { Grammar.paint(c, it, s.muted(cx, s.h * 0.8f), 500) }
+        val g = minOf(w * 0.7f, 56f)
+        val titleH = tl.size * tp.textSize * 1.25f
+        val np = small.firstOrNull { Grammar.fitsWhole(note, it, w, 6) && g + 14f + titleH + 8f + Grammar.wrap(note, it, w, 6).size * it.textSize * 1.3f <= s.h - 2 * p }
+        val nl = np?.let { Grammar.wrap(note, it, w, 6) }.orEmpty()
+        val all = g + 14f + titleH + (if (np == null) 0f else 8f + nl.size * np.textSize * 1.3f)
+        var y = (s.h - all) / 2
+        val faint = (s.ink(cx, y) and 0x00FFFFFF) or 0x40000000
+        Skies.sky(cv, Skies.Sky.PARTLY, true, cx, y + g / 2, g, faint, (s.accent(cx, y) and 0x00FFFFFF) or 0x66000000)
+        y += g + 14f
+        for (l in tl) { Sliver.centred(cv, l, cx, y + Grammar.cap(tp), tp); y += tp.textSize * 1.25f }
+        y += 8f
+        if (np != null) for (l in nl) { Sliver.centred(cv, l, cx, y + Grammar.cap(np), np); y += np.textSize * 1.3f }
     }
 
     /** Draws the card, and returns what is read aloud of it: the rain and the dry gap, whether or not there was room to write them. */
@@ -268,8 +292,12 @@ object WeatherCard {
      */
     private fun micro(c: Context, cv: Canvas, s: Surface, fc: Forecast, place: String, p: Float, on: (WeatherItem) -> Boolean, say: Voice) {
         val w = s.w - 2 * p; val right = s.w - p; val bottom = s.h - p
-        val placeP = c.ink(12.5f, s.ink(p + w / 2, p + 6f), 600)
-        cv.textTop(fit(place, placeP, w), p, p, placeP)
+        // The whole name: smaller, then on two lines, before a letter of it is lost (25 Dec 2026)
+        val colour = s.ink(p + w / 2, p + 6f)
+        val one = Sliver.line(c, place, colour, w, listOf(12.5f, 12f, 11.5f, 11f, 10.5f, 10f), 600)
+        val (placeP, name) = if (one != null) one to listOf(place) else Sliver.set(c, place, colour, w, 2, listOf(11f, 10.5f, 10f), 600)
+        val more = (name.size - 1) * placeP.textSize * 1.18f
+        name.forEachIndexed { i, l -> cv.textTop(l, p, p + i * placeP.textSize * 1.18f, placeP) }
         val rain = say.rain?.let { whole(c, it, w, 1, listOf(11.5f, 11f, 10.5f)) }
         val chance = if (rain == null && say.rain != null) soon(fc, say.now) else null
         val footP = rain?.paint ?: c.ink(11.5f, 0, 500)
@@ -279,7 +307,7 @@ object WeatherCard {
             on(WeatherItem.RANGE) -> range(fc).let { if (footP.measureText(it) <= w) it else "${deg(fc.high)}  ${deg(fc.low)}" }
             else -> null
         }
-        val top = p + capHeight(placeP) + 9f
+        val top = p + capHeight(placeP) + 9f + more
         var end = bottom
         if (foot != null) {
             footP.color = if (rain != null || chance != null) s.accent(p + w / 2, bottom) else s.muted(p + w / 2, bottom)
@@ -355,7 +383,7 @@ object WeatherCard {
             for (i in 0 until rows) {
                 val top = y + i * pitch * f
                 val name: String; val code: Int; val day: Boolean; val t: Double
-                if (hours) { val h = next[i]; name = clock(c, h); code = h.code; day = h.day; t = h.temp } else { val d = days[i]; name = dayName(d.date); code = d.code; day = true; t = d.max }
+                if (hours) { val h = next[i]; name = clock(c, fc, h); code = h.code; day = h.day; t = h.temp } else { val d = days[i]; name = dayName(d.date); code = d.code; day = true; t = d.max }
                 val nameP = c.ink(if (three) 12f else 11.5f, s.muted(cx, top), 500); val tP = c.ink(12.5f, s.ink(cx, top), 600)
                 if (three) {
                     val mid = top + row / 2
@@ -388,7 +416,8 @@ object WeatherCard {
     }
 
     /** An hour's name, as the phone tells the time. */
-    private fun clock(c: Context, h: Hour) = if (android.text.format.DateFormat.is24HourFormat(c)) h.label else "${if (h.hour % 12 == 0) 12 else h.hour % 12}${if (h.hour < 12) "am" else "pm"}"
+    private fun day24(c: Context, fc: Forecast) = fc.hours24 ?: android.text.format.DateFormat.is24HourFormat(c)
+    private fun clock(c: Context, fc: Forecast, h: Hour) = if (day24(c, fc)) h.label else "${if (h.hour % 12 == 0) 12 else h.hour % 12}${if (h.hour < 12) "am" else "pm"}"
 
     // ---- A short strip: three lines at most, the sky always drawn --------------------------------
 
@@ -901,7 +930,7 @@ object WeatherCard {
                       n: Int = ((right - left) / 46f).toInt().coerceIn(1, minOf(8, fc.hours.size))) {
         val colW = (right - left) / n
         val h = bottom - top
-        val twelve = !android.text.format.DateFormat.is24HourFormat(c)
+        val twelve = !day24(c, fc)
         val shown = fc.hours.take(n)
         val wet = h >= 64f && shown.any { (it.rain ?: 0) >= 10 }
         val tBase = if (wet) bottom - 15f else bottom
@@ -1040,7 +1069,7 @@ object WeatherCard {
         fun hm(iso: String) = iso.substring(11, 16)
         fun show(hm: String): String {
             val h = hm.take(2).toInt(); val m = hm.takeLast(2)
-            return if (android.text.format.DateFormat.is24HourFormat(c)) hm else "${if (h % 12 == 0) 12 else h % 12}:$m ${if (h < 12) "am" else "pm"}"
+            return if (day24(c, fc)) hm else "${if (h % 12 == 0) 12 else h % 12}:$m ${if (h < 12) "am" else "pm"}"
         }
         val rise = fc.sunrise?.let { hm(it) }; val set = fc.sunset?.let { hm(it) }
         return when {
