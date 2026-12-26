@@ -129,6 +129,35 @@ class Canary(unittest.TestCase):
         self.assertEqual(p["apps"]["Collaudo"]["state"], "lifting")
 
 
+class SecondTry(unittest.TestCase):
+    def lift(self, runs=RED, again=(7,), kit=MAIN):
+        return Lift("telaio-kit-fffffff", "1" * 40, kit, 30, runs, list(again))
+
+    def test_first_failure_is_tried_again_and_holds_nobody(self):
+        p = plan([app("Collaudo", lifts=[self.lift()]), app("Solco", owed=30)], MAIN, TRIED, False)
+        self.assertIn(("retry", "Collaudo", "telaio-kit-fffffff", (7,)), p["actions"])
+        self.assertEqual(p["apps"]["Collaudo"]["state"], "lifting")
+        self.assertIn(("lift", "Solco", TRIED), p["actions"])
+
+    def test_second_failure_is_red(self):
+        p = plan([app("Collaudo", lifts=[self.lift(again=())])], MAIN, TRIED, False)
+        self.assertEqual(p["apps"]["Collaudo"]["state"], "red")
+        self.assertEqual(p["stage"], "held")
+
+    def test_waits_for_the_other_checks_first(self):
+        p = plan([app("Collaudo", lifts=[self.lift(runs=RED + [("Shapes test", "in_progress", None)])])], MAIN, TRIED, False)
+        self.assertEqual(acts(p, "retry"), [])
+        self.assertEqual(p["apps"]["Collaudo"]["state"], "lifting")
+
+    def test_an_old_kit_isnt_tried_again(self):
+        p = plan([app("Collaudo", lifts=[self.lift(kit=OLD)])], MAIN, TRIED, False)
+        self.assertEqual(p["actions"], [("lift", "Collaudo", MAIN)])
+
+    def test_an_app_already_current_isnt_tried_again(self):
+        p = plan([app("Collaudo", "current"), app("Cielo", "current", lifts=[self.lift()])], MAIN, MAIN, False)
+        self.assertEqual(p["actions"], [])
+
+
 class Landing(unittest.TestCase):
     def test_green_lift_merges_whatever_the_stage(self):
         green = Lift("telaio-kit-aaaaaaa", "2" * 40, OLD, 60, GREEN)
