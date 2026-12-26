@@ -15,19 +15,19 @@
    "words": "Kit main's app code: only text changes since its pin"
   },
   "Collaudo": {
-   "behind": 7,
-   "branch": "telaio-kit-fd9227f",
-   "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
-   "stand": "behind",
-   "state": "landed",
-   "words": "Brought up to fd9227f: on main, main's build follows"
+   "behind": 0,
+   "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "Dorso": {
    "behind": 7,
+   "due": "2026-12-27T00:05:00Z",
    "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to try the newest Kit"
+   "words": "In the queue: Collaudo has tried it"
   },
   "Officina": {
    "behind": 4,
@@ -38,17 +38,19 @@
   },
   "Riserva": {
    "behind": 7,
+   "due": "2026-12-27T00:05:00Z",
    "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to try the newest Kit"
+   "words": "In the queue: Collaudo has tried it"
   },
   "Solco": {
    "behind": 7,
+   "due": "2026-12-27T00:05:00Z",
    "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to try the newest Kit"
+   "words": "In the queue: Collaudo has tried it"
   },
   "fold-motion": {
    "behind": 15,
@@ -60,10 +62,11 @@
   },
   "fold-taskbar": {
    "behind": 7,
+   "due": "2026-12-27T00:05:00Z",
    "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to try the newest Kit"
+   "words": "In the queue: Collaudo has tried it"
   },
   "fold-widgets": {
    "behind": 4,
@@ -96,10 +99,10 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-26T00:31:06Z",
+ "checked": "2026-12-26T00:36:22Z",
  "kit": "fd9227fa7fe4fd7636536137d337f42073547881",
  "problem": null,
  "releaseAt": "2026-12-26T02:21:00Z",
- "stage": "testing",
- "tried": "e141fdbb8153903435396a8070baa2b6f3b63c2d"
+ "stage": "waiting",
+ "tried": "fd9227fa7fe4fd7636536137d337f42073547881"
 }
