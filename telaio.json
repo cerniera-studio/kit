@@ -23,11 +23,11 @@
   },
   "Dorso": {
    "behind": 7,
-   "due": "2026-12-27T00:05:00Z",
+   "branch": "telaio-kit-fd9227f",
    "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-fd9227f"
   },
   "Officina": {
    "behind": 4,
@@ -38,19 +38,19 @@
   },
   "Riserva": {
    "behind": 7,
-   "due": "2026-12-27T00:05:00Z",
+   "branch": "telaio-kit-fd9227f",
    "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-fd9227f"
   },
   "Solco": {
    "behind": 7,
-   "due": "2026-12-27T00:05:00Z",
+   "branch": "telaio-kit-fd9227f",
    "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-fd9227f"
   },
   "fold-motion": {
    "behind": 0,
@@ -61,11 +61,11 @@
   },
   "fold-taskbar": {
    "behind": 7,
-   "due": "2026-12-27T00:05:00Z",
+   "branch": "telaio-kit-fd9227f",
    "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-fd9227f"
   },
   "fold-widgets": {
    "behind": 4,
@@ -97,10 +97,10 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-26T08:29:06Z",
+ "checked": "2026-12-26T08:39:19Z",
  "kit": "fd9227fa7fe4fd7636536137d337f42073547881",
  "problem": null,
- "releaseAt": "2026-12-27T00:05:00Z",
- "stage": "waiting",
+ "releaseAt": null,
+ "stage": "released",
  "tried": "fd9227fa7fe4fd7636536137d337f42073547881"
 }
