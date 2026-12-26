@@ -75,12 +75,11 @@
    "words": "Kit main's app code: only text changes since its pin"
   },
   "nodo": {
-   "behind": 20,
-   "branch": "telaio-kit-fd9227f",
-   "pin": "e8a3ab3137e1f6e7ae58dc8286f8a01b548dc9dc",
-   "stand": "behind",
-   "state": "landed",
-   "words": "Brought up to fd9227f: on main, main's build follows"
+   "behind": 0,
+   "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "stemma": {
    "behind": 4,
@@ -98,7 +97,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-26T08:23:49Z",
+ "checked": "2026-12-26T08:29:06Z",
  "kit": "fd9227fa7fe4fd7636536137d337f42073547881",
  "problem": null,
  "releaseAt": "2026-12-27T00:05:00Z",
