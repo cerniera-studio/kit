@@ -1,96 +1,96 @@
 {
  "apps": {
   "Abaco": {
-   "behind": 2,
+   "behind": 4,
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "quiet",
    "state": "current",
    "words": "Kit main's app code: only text changes since its pin"
   },
   "Cielo": {
-   "behind": 2,
+   "behind": 4,
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "quiet",
    "state": "current",
    "words": "Kit main's app code: only text changes since its pin"
   },
   "Collaudo": {
-   "behind": 5,
-   "branch": "telaio-kit-836d0a9",
+   "behind": 7,
+   "branch": "telaio-kit-fd9227f",
    "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
-   "state": "red",
-   "words": "A run failed on telaio-kit-836d0a9, so the Kit change is left there. Main is unchanged."
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-fd9227f"
   },
   "Dorso": {
-   "behind": 20,
-   "due": "2026-12-25T23:52:00Z",
+   "behind": 22,
+   "branch": "telaio-kit-e141fdb",
    "pin": "b15464826f3bf063d677529ecb48037141ab12e0",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting: Collaudo's bring-up needs a look first"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-e141fdb"
   },
   "Officina": {
-   "behind": 2,
+   "behind": 4,
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "quiet",
    "state": "current",
    "words": "Kit main's app code: only text changes since its pin"
   },
   "Riserva": {
-   "behind": 20,
-   "due": "2026-12-25T23:52:00Z",
+   "behind": 22,
+   "branch": "telaio-kit-e141fdb",
    "pin": "b15464826f3bf063d677529ecb48037141ab12e0",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting: Collaudo's bring-up needs a look first"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-e141fdb"
   },
   "Solco": {
-   "behind": 5,
+   "behind": 7,
    "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting: Collaudo's bring-up needs a look first"
+   "words": "Waiting for Collaudo to try the newest Kit"
   },
   "fold-motion": {
-   "behind": 13,
+   "behind": 15,
    "due": "2026-12-26T12:37:00Z",
    "pin": "e6307e74d6d4fde3b112a857c5789eb999c83001",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting: Collaudo's bring-up needs a look first"
+   "words": "In the queue: Collaudo has tried it"
   },
   "fold-taskbar": {
-   "behind": 5,
+   "behind": 7,
    "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting: Collaudo's bring-up needs a look first"
+   "words": "Waiting for Collaudo to try the newest Kit"
   },
   "fold-widgets": {
-   "behind": 2,
+   "behind": 4,
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "quiet",
    "state": "current",
    "words": "Kit main's app code: only text changes since its pin"
   },
   "nodo": {
-   "behind": 18,
+   "behind": 20,
    "due": "2026-12-26T02:21:00Z",
    "pin": "e8a3ab3137e1f6e7ae58dc8286f8a01b548dc9dc",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting: Collaudo's bring-up needs a look first"
+   "words": "In the queue: Collaudo has tried it"
   },
   "stemma": {
-   "behind": 2,
+   "behind": 4,
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "quiet",
    "state": "current",
    "words": "Kit main's app code: only text changes since its pin"
   },
   "sveglia": {
-   "behind": 2,
+   "behind": 4,
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "quiet",
    "state": "current",
@@ -98,10 +98,10 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-25T23:05:21Z",
- "kit": "836d0a9669f39ec8d19ab4e429b2d1e91903d90c",
+ "checked": "2026-12-26T00:04:41Z",
+ "kit": "fd9227fa7fe4fd7636536137d337f42073547881",
  "problem": null,
- "releaseAt": "2026-12-25T23:52:00Z",
- "stage": "held",
+ "releaseAt": "2026-12-26T02:21:00Z",
+ "stage": "testing",
  "tried": "e141fdbb8153903435396a8070baa2b6f3b63c2d"
 }
