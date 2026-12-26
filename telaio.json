@@ -27,7 +27,7 @@
    "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
    "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-fd9227f"
+   "words": "Checks running on telaio-kit-fd9227f"
   },
   "Officina": {
    "behind": 4,
@@ -42,7 +42,7 @@
    "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
    "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-fd9227f"
+   "words": "Checks running on telaio-kit-fd9227f"
   },
   "Solco": {
    "behind": 7,
@@ -65,7 +65,7 @@
    "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
    "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-fd9227f"
+   "words": "Checks running on telaio-kit-fd9227f"
   },
   "fold-widgets": {
    "behind": 4,
@@ -97,7 +97,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-26T08:39:19Z",
+ "checked": "2026-12-26T08:44:39Z",
  "kit": "fd9227fa7fe4fd7636536137d337f42073547881",
  "problem": null,
  "releaseAt": null,
