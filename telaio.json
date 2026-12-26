@@ -19,8 +19,8 @@
    "branch": "telaio-kit-fd9227f",
    "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
-   "state": "lifting",
-   "words": "Checks running on telaio-kit-fd9227f"
+   "state": "landed",
+   "words": "Brought up to fd9227f: on main, main's build follows"
   },
   "Dorso": {
    "behind": 7,
@@ -37,12 +37,11 @@
    "words": "Kit main's app code: only text changes since its pin"
   },
   "Riserva": {
-   "behind": 22,
-   "branch": "telaio-kit-e141fdb",
-   "pin": "b15464826f3bf063d677529ecb48037141ab12e0",
+   "behind": 7,
+   "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
-   "state": "landed",
-   "words": "Brought up to e141fdb: on main, main's build follows"
+   "state": "waiting",
+   "words": "Waiting for Collaudo to try the newest Kit"
   },
   "Solco": {
    "behind": 7,
@@ -97,7 +96,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-26T00:25:49Z",
+ "checked": "2026-12-26T00:31:06Z",
  "kit": "fd9227fa7fe4fd7636536137d337f42073547881",
  "problem": null,
  "releaseAt": "2026-12-26T02:21:00Z",
