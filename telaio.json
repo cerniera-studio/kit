@@ -36,12 +36,11 @@
    "words": "Kit main's app code: only text changes since its pin"
   },
   "Riserva": {
-   "behind": 7,
-   "branch": "telaio-kit-fd9227f",
-   "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
-   "stand": "behind",
-   "state": "landed",
-   "words": "Brought up to fd9227f: on main, main's build follows"
+   "behind": 0,
+   "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "Solco": {
    "behind": 7,
@@ -59,12 +58,11 @@
    "words": "On Kit main"
   },
   "fold-taskbar": {
-   "behind": 7,
-   "branch": "telaio-kit-fd9227f",
-   "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
-   "stand": "behind",
-   "state": "landed",
-   "words": "Brought up to fd9227f: on main, main's build follows"
+   "behind": 0,
+   "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "fold-widgets": {
    "behind": 4,
@@ -96,7 +94,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-26T09:00:20Z",
+ "checked": "2026-12-26T09:05:36Z",
  "kit": "fd9227fa7fe4fd7636536137d337f42073547881",
  "problem": null,
  "releaseAt": null,
