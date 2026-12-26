@@ -48,7 +48,7 @@
    "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
    "state": "lifting",
-   "words": "Checks running on telaio-kit-fd9227f"
+   "words": "A check failed on telaio-kit-fd9227f: trying it once more"
   },
   "fold-motion": {
    "behind": 0,
@@ -94,7 +94,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-26T09:05:36Z",
+ "checked": "2026-12-26T09:26:27Z",
  "kit": "fd9227fa7fe4fd7636536137d337f42073547881",
  "problem": null,
  "releaseAt": null,
