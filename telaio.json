@@ -20,15 +20,14 @@
    "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
    "state": "lifting",
-   "words": "A check failed on telaio-kit-fd9227f: trying it once more"
+   "words": "Checks running on telaio-kit-fd9227f"
   },
   "Dorso": {
-   "behind": 22,
-   "branch": "telaio-kit-e141fdb",
-   "pin": "b15464826f3bf063d677529ecb48037141ab12e0",
+   "behind": 7,
+   "pin": "e141fdbb8153903435396a8070baa2b6f3b63c2d",
    "stand": "behind",
-   "state": "landed",
-   "words": "Brought up to e141fdb: on main, main's build follows"
+   "state": "waiting",
+   "words": "Waiting for Collaudo to try the newest Kit"
   },
   "Officina": {
    "behind": 4,
@@ -42,8 +41,8 @@
    "branch": "telaio-kit-e141fdb",
    "pin": "b15464826f3bf063d677529ecb48037141ab12e0",
    "stand": "behind",
-   "state": "lifting",
-   "words": "Checks running on telaio-kit-e141fdb"
+   "state": "landed",
+   "words": "Brought up to e141fdb: on main, main's build follows"
   },
   "Solco": {
    "behind": 7,
@@ -98,7 +97,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-26T00:20:32Z",
+ "checked": "2026-12-26T00:25:49Z",
  "kit": "fd9227fa7fe4fd7636536137d337f42073547881",
  "problem": null,
  "releaseAt": "2026-12-26T02:21:00Z",
