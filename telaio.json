@@ -77,6 +77,13 @@
    "state": "current",
    "words": "On Kit main"
   },
+  "schedario": {
+   "behind": 0,
+   "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
+  },
   "stemma": {
    "behind": 4,
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
@@ -93,7 +100,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-26T14:40:43Z",
+ "checked": "2026-12-27T09:24:42Z",
  "kit": "fd9227fa7fe4fd7636536137d337f42073547881",
  "problem": null,
  "releaseAt": null,
