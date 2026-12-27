@@ -1,98 +1,98 @@
 {
  "apps": {
   "Abaco": {
-   "behind": 4,
+   "behind": 5,
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "quiet",
    "state": "current",
    "words": "Kit main's app code: only text changes since its pin"
   },
   "Cielo": {
-   "behind": 4,
+   "behind": 5,
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "quiet",
    "state": "current",
    "words": "Kit main's app code: only text changes since its pin"
   },
   "Collaudo": {
-   "behind": 0,
+   "behind": 1,
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
-   "stand": "current",
+   "stand": "quiet",
    "state": "current",
-   "words": "On Kit main"
+   "words": "Kit main's app code: only text changes since its pin"
   },
   "Dorso": {
-   "behind": 0,
+   "behind": 1,
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
-   "stand": "current",
+   "stand": "quiet",
    "state": "current",
-   "words": "On Kit main"
+   "words": "Kit main's app code: only text changes since its pin"
   },
   "Officina": {
-   "behind": 4,
+   "behind": 5,
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "quiet",
    "state": "current",
    "words": "Kit main's app code: only text changes since its pin"
   },
   "Riserva": {
-   "behind": 0,
+   "behind": 1,
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
-   "stand": "current",
+   "stand": "quiet",
    "state": "current",
-   "words": "On Kit main"
+   "words": "Kit main's app code: only text changes since its pin"
   },
   "Solco": {
-   "behind": 0,
+   "behind": 1,
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
-   "stand": "current",
+   "stand": "quiet",
    "state": "current",
-   "words": "On Kit main"
+   "words": "Kit main's app code: only text changes since its pin"
   },
   "fold-motion": {
-   "behind": 0,
+   "behind": 1,
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
-   "stand": "current",
+   "stand": "quiet",
    "state": "current",
-   "words": "On Kit main"
+   "words": "Kit main's app code: only text changes since its pin"
   },
   "fold-taskbar": {
-   "behind": 0,
+   "behind": 1,
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
-   "stand": "current",
+   "stand": "quiet",
    "state": "current",
-   "words": "On Kit main"
+   "words": "Kit main's app code: only text changes since its pin"
   },
   "fold-widgets": {
-   "behind": 4,
+   "behind": 5,
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "quiet",
    "state": "current",
    "words": "Kit main's app code: only text changes since its pin"
   },
   "nodo": {
-   "behind": 0,
+   "behind": 1,
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
-   "stand": "current",
+   "stand": "quiet",
    "state": "current",
-   "words": "On Kit main"
+   "words": "Kit main's app code: only text changes since its pin"
   },
   "schedario": {
-   "behind": 0,
+   "behind": 1,
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
-   "stand": "current",
+   "stand": "quiet",
    "state": "current",
-   "words": "On Kit main"
+   "words": "Kit main's app code: only text changes since its pin"
   },
   "stemma": {
-   "behind": 4,
+   "behind": 5,
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "quiet",
    "state": "current",
    "words": "Kit main's app code: only text changes since its pin"
   },
   "sveglia": {
-   "behind": 4,
+   "behind": 5,
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "quiet",
    "state": "current",
@@ -100,8 +100,8 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-27T09:24:42Z",
- "kit": "fd9227fa7fe4fd7636536137d337f42073547881",
+ "checked": "2026-12-27T16:36:43Z",
+ "kit": "99151ffee5512b42ee407b213bc031dc51b0cc0d",
  "problem": null,
  "releaseAt": null,
  "stage": "released",
