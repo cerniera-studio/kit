@@ -36,6 +36,16 @@ data class Departure(
     val delayMin get() = (delayS / 60f).roundToInt()
 }
 
+/**
+ * Trasferta (29 Dec 2026): the next outing, from setting off to being home again. [driveS] is the drive there,
+ * and stands for the drive home too. [end] is when the event finishes, or the last of several that run on.
+ */
+data class Trip(
+    val title: String, val start: Long, val end: Long, val where: String, val leaveBy: Long, val driveS: Int, val checkedAt: Long,
+) {
+    val back get() = end + driveS * 1000L
+}
+
 object PartenzaRules {
     private const val MIN = 60_000L
     private const val HOUR = 60 * MIN
@@ -147,4 +157,48 @@ object PartenzaRules {
         return "${d.title} ${clock(d.start, zone)} · ${d.where}: leave ${clock(d.leaveBy, zone)} · ${d.driveMin} min$traffic · $km km · " +
             "${d.bufferMin} min buffer · from ${d.from} · $how"
     }
+
+    // ---- Trasferta (29 Dec 2026): the outing, there and back ---------------------------------------
+
+    /** An outing that ends later than this, the night after it starts, is a night away: left alone. */
+    const val NIGHT_AWAY_HOUR = 2
+
+    /** The drive is asked for again this long before the event, when Partenza isn't routing the same one itself. */
+    const val TRIP_AGAIN = 3 * HOUR
+
+    /**
+     * A calendar followed rather than attended: one that can't be written to (a subscription, a diary shared to
+     * view), or one whose timed events are all marked free. Mechack's fixtures calendar is his own, so the first
+     * test alone would miss it; its matches are all marked free, while his appointments are marked busy.
+     */
+    fun followed(canWrite: Boolean, timedAreFree: List<Boolean>): Boolean = !canWrite || (timedAreFree.isNotEmpty() && timedAreFree.all { it })
+
+    /** Home the same night: an event that ends by two in the morning after it starts. */
+    fun sameNight(e: SensoEvent, zone: ZoneId): Boolean {
+        val day = Instant.ofEpochMilli(e.start).atZone(zone).minusHours(NIGHT_AWAY_HOUR.toLong()).toLocalDate()
+        return e.end <= day.plusDays(1).atTime(NIGHT_AWAY_HOUR, 0).atZone(zone).toInstant().toEpochMilli()
+    }
+
+    /** The next event that would take you out and home again. [events] are attended ones only. */
+    fun outing(events: List<SensoEvent>, now: Long, zone: ZoneId): SensoEvent? =
+        events.filter { eligible(it, now) && sameNight(it, zone) }.minByOrNull { it.start }
+
+    /** When the outing really ends: an event that begins before you'd be home from the last one carries it on. */
+    fun runsOn(first: SensoEvent, events: List<SensoEvent>, driveS: Int, zone: ZoneId): Long {
+        var end = maxOf(first.start, first.end)
+        events.filter { !it.allDay && Rules.physical(it.where) && sameNight(it, zone) && it.start >= first.start }.sortedBy { it.start }.forEach {
+            if (it.start <= end + driveS * 1000L) end = maxOf(end, it.end)
+        }
+        return end
+    }
+
+    /** Still out: from the event's start until home. An outing that hasn't begun, or is over, isn't running. */
+    fun running(t: Trip?, now: Long): Boolean = t != null && now >= t.start && now < t.back
+
+    /**
+     * Whether [t] still holds for [e] without asking for the drive again: the same event and place, and either
+     * asked within [TRIP_AGAIN] of the start already, or not yet that near.
+     */
+    fun tripHolds(t: Trip?, e: SensoEvent, now: Long): Boolean =
+        t != null && t.start == e.start && t.where == e.where?.trim() && (now < e.start - TRIP_AGAIN || t.checkedAt >= e.start - TRIP_AGAIN)
 }

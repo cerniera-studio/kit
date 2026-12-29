@@ -65,6 +65,12 @@ and pulled into every app. A change here reaches every app in its next build.
   - One app hosts it (Fold Widgets) and declares `PartenzaProvider` at `content://com.cerniera.partenza/next`
     (one row: title, starts_at, place, leave_by, drive_s, delay_s, length_m, buffer_min, checked_at,
     from_place), readable only by the family's apps. `Partenza.read(context)` reads it from any app.
+  - **Trasferta** (29 Dec 2026): the next outing, there and back, at `content://com.cerniera.partenza/trip`
+    (one row: title, starts_at, ends_at, place, leave_by, drive_s, checked_at), kept until you'd be home.
+    Riserva reads it with `Partenza.trip(context)`. Calendars only followed are left out (read-only, or every
+    timed event marked free), and so is a night away (an end after 02:00). The drive is asked for when the
+    event is first seen and again three hours before, unless leave-by has just routed it. `/next` and
+    `/landing` still read every calendar.
   - **Approdo** (10 Dec 2026): as soon as Partenza sees the next event with a place (hours before
     any route), it finds the place on the map (cached, the phone's Geocoder, then TomTom's search)
     and shares it at `content://com.cerniera.partenza/landing` (one row: title, starts_at, place,

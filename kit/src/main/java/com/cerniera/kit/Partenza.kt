@@ -62,6 +62,14 @@ object Partenza {
     val LANDING_URI: Uri = Uri.parse("content://$AUTHORITY/landing")
     val LANDING_COLUMNS = arrayOf("title", "starts_at", "place", "lat", "lon")
 
+    /**
+     * Trasferta (29 Dec 2026): the next outing, there and back, for Riserva. Its own row, because the landing is
+     * whichever event comes next, a match on television included, and ends as the event starts. This one leaves out
+     * calendars only followed ([PartenzaRules.followed]) and stays until you'd be home. One row, or none.
+     */
+    val TRIP_URI: Uri = Uri.parse("content://$AUTHORITY/trip")
+    val TRIP_COLUMNS = arrayOf("title", "starts_at", "ends_at", "place", "leave_by", "drive_s", "checked_at")
+
     private const val JOB_CHECK = 0x50410001
     private const val JOB_CALENDAR = 0x50410002
     private const val MIN = 60_000L
@@ -152,6 +160,80 @@ object Partenza {
         saveLanding(c, l)
     }
 
+    // ---- Trasferta: the outing, there and back ----------------------------------------------------
+
+    /** This app's own record of the outing (the host's). */
+    fun storedTrip(c: Context): Trip? = prefs(c).getString("trip", null)?.let { s ->
+        runCatching {
+            val o = JSONObject(s)
+            Trip(o.getString("title"), o.getLong("start"), o.getLong("end"), o.getString("where"), o.getLong("leaveBy"), o.getInt("driveS"), o.getLong("checkedAt"))
+        }.getOrNull()
+    }
+
+    /** The outing, from whichever app hosts Partenza; null if there is none. Throws where it can't be read, so a caller can keep what it had. */
+    fun trip(c: Context): Trip? {
+        if (c.packageManager.resolveContentProvider(AUTHORITY, 0) == null) return null
+        val cur = c.contentResolver.query(TRIP_URI, null, null, null, null) ?: error("Partenza didn't answer")
+        return cur.use {
+            // A host older than this answers with its leave-by row: not an outing
+            if (it.getColumnIndex("ends_at") < 0 || !it.moveToFirst()) null
+            else Trip(it.getString(0) ?: "Event", it.getLong(1), it.getLong(2), it.getString(3).orEmpty(), it.getLong(4), it.getInt(5), it.getLong(6))
+        }
+    }
+
+    private fun saveTrip(c: Context, t: Trip?) {
+        val before = prefs(c).getString("trip", null)
+        val after = t?.let {
+            JSONObject().put("title", it.title).put("start", it.start).put("end", it.end).put("where", it.where)
+                .put("leaveBy", it.leaveBy).put("driveS", it.driveS).put("checkedAt", it.checkedAt).toString()
+        }
+        prefs(c).edit().apply { if (after == null) remove("trip") else putString("trip", after) }.apply()
+        if (before != after) runCatching { c.contentResolver.notifyChange(TRIP_URI, null) }
+    }
+
+    /**
+     * Keeps the outing up to date. The drive is asked for as soon as the event is seen, so the warning can come
+     * hours ahead, and once more three hours before it; where Partenza has just routed the same event ([dep]) its
+     * answer is used and nothing is asked. Returns when to look again, or null when Partenza's own times will do.
+     */
+    private fun travel(c: Context, key: String, seen: List<Seen>, dep: Departure?, buffer: Int, now: Long): Long? {
+        prefs(c).edit().putLong("trip_looked", now).apply()
+        val attended = seen.filter { !it.followed }.map { it.event }
+        val had = storedTrip(c)
+        if (had != null && PartenzaRules.running(had, now)) {
+            // Out already: the diary can still lengthen it, shorten it or call it off, until it has ended
+            val e = attended.firstOrNull { it.start == had.start && it.where?.trim() == had.where }
+            when {
+                e != null -> saveTrip(c, had.copy(title = e.title, end = PartenzaRules.runsOn(e, attended, had.driveS, zone)))
+                now < had.end && attended.none { it.start in had.start..now && it.end > now } -> { log(c, "Trasferta: ${had.title} is no longer in the diary"); saveTrip(c, null); return now + MIN }
+            }
+            return storedTrip(c)?.let { it.back + MIN }
+        }
+        val e = PartenzaRules.outing(attended, now, zone)
+        seen.filter { it.followed && PartenzaRules.eligible(it.event, now) }.minByOrNull { it.event.start }?.event?.let {
+            if (prefs(c).getLong("noted_followed", 0L) != it.start) log(c, "Trasferta leaves out ${it.title} ${PartenzaRules.clock(it.start, zone)}: its calendar is one you follow")
+            prefs(c).edit().putLong("noted_followed", it.start).apply()
+        }
+        if (e == null) { saveTrip(c, null); return null }
+        fun keep(driveS: Int, leaveBy: Long, at: Long) {
+            val t = Trip(e.title, e.start, PartenzaRules.runsOn(e, attended, driveS, zone), e.where!!.trim(), leaveBy, driveS, at)
+            if (had?.copy(checkedAt = 0) != t.copy(checkedAt = 0)) log(c, "Trasferta: ${e.title}, out ${PartenzaRules.clock(t.leaveBy, zone)}, back about ${PartenzaRules.clock(t.back, zone)}")
+            saveTrip(c, t)
+        }
+        if (dep != null && dep.start == e.start && dep.where == e.where?.trim()) { keep(dep.driveS, dep.leaveBy, dep.checkedAt); return null }
+        val again = (e.start - PartenzaRules.TRIP_AGAIN).takeIf { it > now }
+        if (PartenzaRules.tripHolds(had, e, now)) { keep(had!!.driveS, PartenzaRules.leaveBy(e.start, had.driveS, buffer), had.checkedAt); return again }
+        return runCatching { route(c, key, e, buffer, PartenzaRules.mode(now, e.start, null, buffer), now) }.fold(
+            onSuccess = { keep(it.driveS, it.leaveBy, now); again },
+            onFailure = {
+                log(c, "Trasferta, ${e.title}: ${it.message ?: it.javaClass.simpleName}")
+                // An earlier answer for this event still stands; one for another doesn't
+                if (had == null || had.start != e.start || had.where != e.where?.trim()) saveTrip(c, null)
+                (now + 60 * MIN).takeIf { t -> t < e.start }
+            },
+        )
+    }
+
     private fun lastFix(c: Context): Fix? = prefs(c).getString("last_fix", null)?.split(",")?.let {
         runCatching { Fix(it[0].toDouble(), it[1].toDouble(), "last known place") }.getOrNull()
     }
@@ -203,9 +285,10 @@ object Partenza {
      */
     fun schedule(c: Context, now: Boolean = false) {
         val js = c.getSystemService(JobScheduler::class.java) ?: return
-        if (!on(c)) { js.cancel(JOB_CHECK); js.cancel(JOB_CALENDAR); save(c, null); return }
+        if (!on(c)) { js.cancel(JOB_CHECK); js.cancel(JOB_CALENDAR); save(c, null); saveTrip(c, null); return }
         watchCalendar(c)
-        if (now) at(c, System.currentTimeMillis())
+        // The first time this version runs, the outing is looked for straight away (Trasferta), not at the next look already booked
+        if (now || !prefs(c).contains("trip_looked")) at(c, System.currentTimeMillis())
         else if (js.getPendingJob(JOB_CHECK) == null) at(c, prefs(c).getLong("next_check", System.currentTimeMillis()))
     }
 
@@ -262,15 +345,23 @@ object Partenza {
         prefs(c).edit().putLong("last_check", now).apply()
         log(c, "Checking ($why)")
         val buffer = buffer(c)
-        if (!calendarAllowed(c)) { log(c, "No calendar access"); save(c, null); saveLanding(c, null); at(c, now + 6 * 60 * MIN); return }
-        val event = PartenzaRules.next(events(c, now), now)
+        if (!calendarAllowed(c)) { log(c, "No calendar access"); save(c, null); saveLanding(c, null); saveTrip(c, null); at(c, now + 6 * 60 * MIN); return }
+        val seen = events(c, now)
+        val (next, dep) = leave(c, key, seen.map { it.event }, buffer, now, why)
+        // Trasferta goes second and on its own: whatever it meets, leave-by has already been worked out and its next look is set
+        val again = runCatching { travel(c, key, seen, dep, buffer, now) }.onFailure { log(c, "Trasferta: ${it.message ?: it.javaClass.simpleName}") }.getOrNull()
+        at(c, if (again != null) minOf(next, again) else next)
+    }
+
+    /** Leave-by for the next event with a place: when to look again, and the estimate where one was made now. */
+    private fun leave(c: Context, key: String, events: List<SensoEvent>, buffer: Int, now: Long, why: String): Pair<Long, Departure?> {
+        val event = PartenzaRules.next(events, now)
         if (event == null) {
             if (stored(c) != null || prefs(c).getString("last_none", null) != today(now)) log(c, "No event with a place in the next 24 h ($why)")
             prefs(c).edit().putString("last_none", today(now)).apply()
             save(c, null)
             saveLanding(c, null)
-            at(c, now + 6 * 60 * MIN)
-            return
+            return now + 6 * 60 * MIN to null
         }
         // Approdo: the place is shared from the first sight of the event, long before any route
         runCatching { land(c, key, event) }.onFailure { saveLanding(c, null) }
@@ -282,8 +373,7 @@ object Partenza {
             if (now < first) {
                 if (prefs(c).getLong("noted_start", 0L) != event.start) log(c, "Next: ${event.title} ${PartenzaRules.clock(event.start, zone)} · ${event.where} ($why). First look at ${PartenzaRules.clock(first, zone)}")
                 prefs(c).edit().putLong("noted_start", event.start).apply()
-                at(c, first)
-                return
+                return first to null
             }
         }
         val mode = PartenzaRules.mode(now, event.start, last, buffer)
@@ -291,31 +381,53 @@ object Partenza {
         d.onFailure { e ->
             log(c, "${event.title} ${PartenzaRules.clock(event.start, zone)}: ${e.message ?: e.javaClass.simpleName} ($why)")
             // Keep the last good estimate until it goes stale; try again in ten minutes
-            at(c, minOf(now + 10 * MIN, event.start))
-            return
+            return minOf(now + 10 * MIN, event.start) to null
         }
         val dep = d.getOrThrow()
         val moved = last?.let { (dep.leaveBy - it.leaveBy) / MIN }
         log(c, PartenzaRules.logLine(dep, mode, zone) + (moved?.takeIf { it != 0L }?.let { " · ${if (it > 0) "+" else ""}$it min on last" } ?: "") + " ($why)")
         save(c, dep)
-        val next = PartenzaRules.nextCheck(now, event.start, dep.leaveBy, dep.driveS, buffer) ?: (event.start + MIN)
-        at(c, next)
+        return (PartenzaRules.nextCheck(now, event.start, dep.leaveBy, dep.driveS, buffer) ?: (event.start + MIN)) to dep
     }
 
     private fun today(now: Long) = Instant.ofEpochMilli(now).atZone(zone).toLocalDate().toString()
 
+    /** An event, and whether its calendar is one only followed (Trasferta, 29 Dec 2026). */
+    private class Seen(val event: SensoEvent, val followed: Boolean)
+
     /** Timed events in the next 24 hours, declined ones left out. */
-    private fun events(c: Context, now: Long): List<SensoEvent> {
+    private fun events(c: Context, now: Long): List<Seen> {
         val uri = CalendarContract.Instances.CONTENT_URI.buildUpon()
             .appendPath(now.toString()).appendPath((now + PartenzaRules.LOOKAHEAD).toString()).build()
         val cols = arrayOf(CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN, CalendarContract.Instances.END,
-            CalendarContract.Instances.EVENT_LOCATION, CalendarContract.Instances.ALL_DAY, CalendarContract.Instances.SELF_ATTENDEE_STATUS)
-        val out = mutableListOf<SensoEvent>()
+            CalendarContract.Instances.EVENT_LOCATION, CalendarContract.Instances.ALL_DAY, CalendarContract.Instances.SELF_ATTENDEE_STATUS,
+            CalendarContract.Instances.CALENDAR_ID, CalendarContract.Instances.CALENDAR_ACCESS_LEVEL, CalendarContract.Instances.AVAILABILITY)
+        val out = mutableListOf<Seen>()
+        val known = HashMap<Long, Boolean>()
         c.contentResolver.query(uri, cols, null, null, CalendarContract.Instances.BEGIN + " ASC")?.use { cur ->
             while (cur.moveToNext()) {
                 if (cur.getInt(5) == CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED) continue
-                out += SensoEvent(cur.getString(0) ?: "Event", cur.getLong(1), cur.getLong(2), cur.getString(3), cur.getInt(4) == 1)
+                val e = SensoEvent(cur.getString(0) ?: "Event", cur.getLong(1), cur.getLong(2), cur.getString(3), cur.getInt(4) == 1)
+                val canWrite = cur.getInt(7) >= CalendarContract.Calendars.CAL_ACCESS_CONTRIBUTOR
+                val free = cur.getInt(8) == CalendarContract.Events.AVAILABILITY_FREE
+                // A busy event settles its calendar at once; only a free one with a place needs the rest looked at
+                val followed = if (e.allDay || !Rules.physical(e.where)) false
+                    else if (!canWrite) true else if (!free) false
+                    else known.getOrPut(cur.getLong(6)) { PartenzaRules.followed(true, timedAreFree(c, cur.getLong(6), now)) }
+                out += Seen(e, followed)
             }
+        }
+        return out
+    }
+
+    /** Whether each timed event in calendar [id] is marked free, from a month back to two ahead. */
+    private fun timedAreFree(c: Context, id: Long, now: Long): List<Boolean> {
+        val day = 24 * 60 * MIN
+        val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().appendPath((now - 30 * day).toString()).appendPath((now + 60 * day).toString()).build()
+        val out = ArrayList<Boolean>()
+        c.contentResolver.query(uri, arrayOf(CalendarContract.Instances.AVAILABILITY),
+            "${CalendarContract.Instances.CALENDAR_ID} = ? AND ${CalendarContract.Instances.ALL_DAY} = 0", arrayOf(id.toString()), null)?.use { cur ->
+            while (cur.moveToNext()) out += cur.getInt(0) == CalendarContract.Events.AVAILABILITY_FREE
         }
         return out
     }
@@ -446,6 +558,14 @@ class PartenzaProvider : ContentProvider() {
             out.setNotificationUri(c.contentResolver, Partenza.LANDING_URI)
             return out
         }
+        if (uri.lastPathSegment == "trip") {
+            val out = MatrixCursor(Partenza.TRIP_COLUMNS)
+            Partenza.storedTrip(c)?.takeIf { System.currentTimeMillis() < it.back }?.let { t ->
+                out.addRow(arrayOf<Any>(t.title, t.start, t.end, t.where, t.leaveBy, t.driveS, t.checkedAt))
+            }
+            out.setNotificationUri(c.contentResolver, Partenza.TRIP_URI)
+            return out
+        }
         val out = MatrixCursor(Partenza.COLUMNS)
         val now = System.currentTimeMillis()
         Partenza.stored(c)?.takeIf { now < it.start && now - it.checkedAt <= PartenzaRules.STALE }?.let { d ->
@@ -465,7 +585,8 @@ class PartenzaProvider : ContentProvider() {
          * Cielo reads only the landing (Approdo, 10 Dec 2026): the weather at the next event's place.
          * Cielo goes by two names: com.fergusonconsultancy.cielo from Officina, com.cerniera.cielo
          * from Google Play (Mechack's choice, 25 Dec 2026: the Play version alone takes the new name).
+         * Riserva reads only the trip (Trasferta, 29 Dec 2026).
          */
-        val READERS = setOf("com.fergusonconsultancy.foldtaskbar", "com.fergusonconsultancy.foldwidgets", "com.fergusonconsultancy.cielo", "com.cerniera.cielo")
+        val READERS = setOf("com.fergusonconsultancy.foldtaskbar", "com.fergusonconsultancy.foldwidgets", "com.fergusonconsultancy.cielo", "com.cerniera.cielo", "com.cerniera.riserva")
     }
 }

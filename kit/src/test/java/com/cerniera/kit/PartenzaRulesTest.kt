@@ -139,4 +139,52 @@ class PartenzaRulesTest {
         assertTrue("com.cerniera.cielo" in PartenzaProvider.READERS)
         assertFalse("com.cerniera.cielox" in PartenzaProvider.READERS)
     }
+
+    // ---- Trasferta (29 Dec 2026) -----------------------------------------------------------------
+
+    private val dinner = SensoEvent("Dinner", at(19), at(22), "Deansgate, Manchester")
+    private fun trip(checked: Long = at(12)) = Trip("Dinner", at(19), at(22), "Deansgate, Manchester", at(17, 10), 100 * 60, checked)
+
+    @Test fun backIsTheEndAndTheDriveHome() = assertEquals(at(23, 40), trip().back)
+
+    @Test fun aFixturesCalendarIsFollowedThoughItIsYourOwn() {
+        assertTrue(PartenzaRules.followed(canWrite = true, timedAreFree = List(30) { true }))
+        assertTrue(PartenzaRules.followed(canWrite = false, timedAreFree = listOf(false)))
+        // One busy event is enough: a diary you keep, with something in it marked free
+        assertFalse(PartenzaRules.followed(canWrite = true, timedAreFree = listOf(true, true, false)))
+        assertFalse(PartenzaRules.followed(canWrite = true, timedAreFree = emptyList()))
+    }
+
+    @Test fun anOutingIsHomeTheSameNight() {
+        val now = at(12)
+        assertEquals("Dinner", PartenzaRules.outing(listOf(dinner), now, zone)?.title)
+        assertEquals("Dinner", PartenzaRules.outing(listOf(dinner.copy(end = at(26 - 24) + 24 * 60 * min)), now, zone)?.title)
+        assertNull(PartenzaRules.outing(listOf(dinner.copy(end = at(9) + 24 * 60 * min)), now, zone))
+        // A start after midnight belongs to the night before; an early flight to its own day
+        assertTrue(PartenzaRules.sameNight(SensoEvent("Late", at(0, 30), at(1, 45), "x"), zone))
+        assertFalse(PartenzaRules.sameNight(SensoEvent("Late", at(0, 30), at(6), "x"), zone))
+        assertTrue(PartenzaRules.sameNight(SensoEvent("Flight", at(4), at(9), "x"), zone))
+    }
+
+    @Test fun aSecondEventCarriesTheOutingOn() {
+        val drinks = SensoEvent("Drinks", at(23), at(23, 50), "Ancoats, Manchester")
+        assertEquals(at(23, 50), PartenzaRules.runsOn(dinner, listOf(dinner, drinks), 100 * 60, zone))
+        // With time to be home in between, it is another outing
+        assertEquals(at(22), PartenzaRules.runsOn(dinner, listOf(dinner, drinks), 30 * 60, zone))
+        assertEquals(at(22), PartenzaRules.runsOn(dinner, listOf(dinner, drinks.copy(where = "Teams")), 100 * 60, zone))
+    }
+
+    @Test fun theDriveIsAskedForTwiceAtMost() {
+        assertTrue(PartenzaRules.tripHolds(trip(checked = at(8)), dinner, at(12)))
+        assertFalse(PartenzaRules.tripHolds(trip(checked = at(8)), dinner, at(16, 1)))
+        assertTrue(PartenzaRules.tripHolds(trip(checked = at(16, 1)), dinner, at(17)))
+        assertFalse(PartenzaRules.tripHolds(trip(), dinner.copy(where = "York"), at(12)))
+        assertFalse(PartenzaRules.tripHolds(null, dinner, at(12)))
+    }
+
+    @Test fun outUntilHome() {
+        assertFalse(PartenzaRules.running(trip(), at(18)))
+        assertTrue(PartenzaRules.running(trip(), at(23)))
+        assertFalse(PartenzaRules.running(trip(), at(23, 40)))
+    }
 }
