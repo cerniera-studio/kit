@@ -20,7 +20,7 @@
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
    "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-30f0152"
+   "words": "Checks running on telaio-kit-30f0152"
   },
   "Dorso": {
    "behind": 2,
@@ -37,11 +37,11 @@
    "words": "Waiting for Collaudo to try the newest Kit"
   },
   "Riserva": {
-   "behind": 2,
-   "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to try the newest Kit"
+   "behind": 0,
+   "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "Solco": {
    "behind": 2,
@@ -101,7 +101,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-30T15:50:51Z",
+ "checked": "2026-12-30T15:56:13Z",
  "kit": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
  "problem": null,
  "releaseAt": null,
