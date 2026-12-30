@@ -6,15 +6,15 @@
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "behind",
    "state": "lifting",
-   "words": "Checks running on telaio-kit-30f0152"
+   "words": "A check failed on telaio-kit-30f0152: trying it once more"
   },
   "Cielo": {
    "behind": 6,
    "branch": "telaio-kit-30f0152",
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "behind",
-   "state": "lifting",
-   "words": "Checks running on telaio-kit-30f0152"
+   "state": "landed",
+   "words": "Brought up to 30f0152: on main, main's build follows"
   },
   "Collaudo": {
    "behind": 0,
@@ -101,16 +101,15 @@
    "words": "On Kit main"
   },
   "sveglia": {
-   "behind": 6,
-   "branch": "telaio-kit-30f0152",
-   "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
-   "stand": "behind",
-   "state": "landed",
-   "words": "Brought up to 30f0152: on main, main's build follows"
+   "behind": 0,
+   "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-30T16:39:40Z",
+ "checked": "2026-12-30T16:45:08Z",
  "kit": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
  "problem": null,
  "releaseAt": "2026-12-31T15:51:00Z",
