@@ -2,39 +2,42 @@
  "apps": {
   "Abaco": {
    "behind": 6,
+   "branch": "telaio-kit-30f0152",
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to try the newest Kit"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-30f0152"
   },
   "Cielo": {
    "behind": 6,
+   "branch": "telaio-kit-30f0152",
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to try the newest Kit"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-30f0152"
   },
   "Collaudo": {
-   "behind": 2,
-   "branch": "telaio-kit-30f0152",
-   "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
-   "stand": "behind",
-   "state": "landed",
-   "words": "Brought up to 30f0152: on main, main's build follows"
+   "behind": 0,
+   "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "Dorso": {
    "behind": 2,
+   "due": "2026-12-31T15:51:00Z",
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to try the newest Kit"
+   "words": "In the queue: Collaudo has tried it"
   },
   "Officina": {
    "behind": 6,
+   "branch": "telaio-kit-30f0152",
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to try the newest Kit"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-30f0152"
   },
   "Riserva": {
    "behind": 0,
@@ -45,24 +48,27 @@
   },
   "Solco": {
    "behind": 2,
+   "due": "2026-12-31T15:51:00Z",
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to try the newest Kit"
+   "words": "In the queue: Collaudo has tried it"
   },
   "fold-motion": {
    "behind": 2,
+   "due": "2026-12-31T15:51:00Z",
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to try the newest Kit"
+   "words": "In the queue: Collaudo has tried it"
   },
   "fold-taskbar": {
    "behind": 2,
+   "due": "2026-12-31T15:51:00Z",
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to try the newest Kit"
+   "words": "In the queue: Collaudo has tried it"
   },
   "fold-widgets": {
    "behind": 0,
@@ -73,38 +79,42 @@
   },
   "nodo": {
    "behind": 2,
+   "due": "2026-12-31T15:51:00Z",
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to try the newest Kit"
+   "words": "In the queue: Collaudo has tried it"
   },
   "schedario": {
    "behind": 2,
+   "due": "2026-12-31T15:51:00Z",
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
    "state": "waiting",
-   "words": "Waiting for Collaudo to try the newest Kit"
+   "words": "In the queue: Collaudo has tried it"
   },
   "stemma": {
    "behind": 6,
+   "branch": "telaio-kit-30f0152",
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to try the newest Kit"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-30f0152"
   },
   "sveglia": {
    "behind": 6,
+   "branch": "telaio-kit-30f0152",
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "behind",
-   "state": "waiting",
-   "words": "Waiting for Collaudo to try the newest Kit"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-30f0152"
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-30T16:06:49Z",
+ "checked": "2026-12-30T16:12:10Z",
  "kit": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
  "problem": null,
- "releaseAt": null,
- "stage": "testing",
- "tried": "fd9227fa7fe4fd7636536137d337f42073547881"
+ "releaseAt": "2026-12-31T15:51:00Z",
+ "stage": "waiting",
+ "tried": "30f01522ee51909bc3a32af059a1d02c1910a4a5"
 }
