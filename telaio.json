@@ -6,7 +6,7 @@
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "behind",
    "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-30f0152"
+   "words": "Checks running on telaio-kit-30f0152"
   },
   "Cielo": {
    "behind": 6,
@@ -14,7 +14,7 @@
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "behind",
    "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-30f0152"
+   "words": "Checks running on telaio-kit-30f0152"
   },
   "Collaudo": {
    "behind": 0,
@@ -37,7 +37,7 @@
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "behind",
    "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-30f0152"
+   "words": "Checks running on telaio-kit-30f0152"
   },
   "Riserva": {
    "behind": 0,
@@ -99,7 +99,7 @@
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "behind",
    "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-30f0152"
+   "words": "Checks running on telaio-kit-30f0152"
   },
   "sveglia": {
    "behind": 6,
@@ -107,11 +107,11 @@
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "behind",
    "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-30f0152"
+   "words": "Checks running on telaio-kit-30f0152"
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-30T16:12:10Z",
+ "checked": "2026-12-30T16:17:47Z",
  "kit": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
  "problem": null,
  "releaseAt": "2026-12-31T15:51:00Z",
