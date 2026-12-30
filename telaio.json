@@ -5,8 +5,8 @@
    "branch": "telaio-kit-30f0152",
    "pin": "cf1691d8c1984e8578425f3c082098782e4e6a0f",
    "stand": "behind",
-   "state": "lifting",
-   "words": "Checks running on telaio-kit-30f0152"
+   "state": "landed",
+   "words": "Brought up to 30f0152: on main, main's build follows"
   },
   "Cielo": {
    "behind": 0,
@@ -107,7 +107,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-30T16:56:00Z",
+ "checked": "2026-12-30T18:35:00Z",
  "kit": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
  "problem": null,
  "releaseAt": "2026-12-31T15:51:00Z",
