@@ -26,8 +26,8 @@
    "branch": "telaio-kit-30f0152",
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
-   "state": "lifting",
-   "words": "Checks running on telaio-kit-30f0152"
+   "state": "landed",
+   "words": "Brought up to 30f0152: on main, main's build follows"
   },
   "Officina": {
    "behind": 0,
@@ -49,7 +49,7 @@
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
    "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-30f0152"
+   "words": "Checks running on telaio-kit-30f0152"
   },
   "fold-motion": {
    "behind": 2,
@@ -106,7 +106,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-31T01:10:54Z",
+ "checked": "2026-12-31T01:21:24Z",
  "kit": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
  "problem": null,
  "releaseAt": null,
