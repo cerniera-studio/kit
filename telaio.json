@@ -23,11 +23,11 @@
   },
   "Dorso": {
    "behind": 2,
-   "due": "2026-12-31T15:51:00Z",
+   "branch": "telaio-kit-30f0152",
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-30f0152"
   },
   "Officina": {
    "behind": 0,
@@ -45,27 +45,27 @@
   },
   "Solco": {
    "behind": 2,
-   "due": "2026-12-31T15:51:00Z",
+   "branch": "telaio-kit-30f0152",
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-30f0152"
   },
   "fold-motion": {
    "behind": 2,
-   "due": "2026-12-31T15:51:00Z",
+   "branch": "telaio-kit-30f0152",
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-30f0152"
   },
   "fold-taskbar": {
    "behind": 2,
-   "due": "2026-12-31T15:51:00Z",
+   "branch": "telaio-kit-30f0152",
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-30f0152"
   },
   "fold-widgets": {
    "behind": 0,
@@ -76,19 +76,19 @@
   },
   "nodo": {
    "behind": 2,
-   "due": "2026-12-31T15:51:00Z",
+   "branch": "telaio-kit-30f0152",
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-30f0152"
   },
   "schedario": {
    "behind": 2,
-   "due": "2026-12-31T15:51:00Z",
+   "branch": "telaio-kit-30f0152",
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-30f0152"
   },
   "stemma": {
    "behind": 0,
@@ -106,10 +106,10 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-30T18:40:20Z",
+ "checked": "2026-12-31T01:09:10Z",
  "kit": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
  "problem": null,
- "releaseAt": "2026-12-31T15:51:00Z",
- "stage": "waiting",
+ "releaseAt": null,
+ "stage": "released",
  "tried": "30f01522ee51909bc3a32af059a1d02c1910a4a5"
 }
