@@ -27,7 +27,7 @@
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
    "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-30f0152"
+   "words": "Checks running on telaio-kit-30f0152"
   },
   "Officina": {
    "behind": 0,
@@ -57,7 +57,7 @@
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
    "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-30f0152"
+   "words": "Checks running on telaio-kit-30f0152"
   },
   "fold-taskbar": {
    "behind": 2,
@@ -65,7 +65,7 @@
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
    "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-30f0152"
+   "words": "Checks running on telaio-kit-30f0152"
   },
   "fold-widgets": {
    "behind": 0,
@@ -80,7 +80,7 @@
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
    "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-30f0152"
+   "words": "Checks running on telaio-kit-30f0152"
   },
   "schedario": {
    "behind": 2,
@@ -88,7 +88,7 @@
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
    "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-30f0152"
+   "words": "Checks running on telaio-kit-30f0152"
   },
   "stemma": {
    "behind": 0,
@@ -106,7 +106,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-31T01:09:10Z",
+ "checked": "2026-12-31T01:10:54Z",
  "kit": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
  "problem": null,
  "releaseAt": null,
