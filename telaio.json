@@ -56,15 +56,15 @@
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
    "state": "lifting",
-   "words": "A check failed on telaio-kit-30f0152: trying it once more"
+   "words": "Checks running on telaio-kit-30f0152"
   },
   "fold-taskbar": {
    "behind": 2,
    "branch": "telaio-kit-30f0152",
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
-   "state": "lifting",
-   "words": "Checks running on telaio-kit-30f0152"
+   "state": "landed",
+   "words": "Brought up to 30f0152: on main, main's build follows"
   },
   "fold-widgets": {
    "behind": 0,
@@ -78,16 +78,15 @@
    "branch": "telaio-kit-30f0152",
    "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
    "stand": "behind",
-   "state": "lifting",
-   "words": "Checks running on telaio-kit-30f0152"
-  },
-  "schedario": {
-   "behind": 2,
-   "branch": "telaio-kit-30f0152",
-   "pin": "fd9227fa7fe4fd7636536137d337f42073547881",
-   "stand": "behind",
    "state": "landed",
    "words": "Brought up to 30f0152: on main, main's build follows"
+  },
+  "schedario": {
+   "behind": 0,
+   "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "stemma": {
    "behind": 0,
@@ -105,7 +104,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-31T01:31:54Z",
+ "checked": "2026-12-31T01:37:09Z",
  "kit": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
  "problem": null,
  "releaseAt": null,
