@@ -1,7 +1,7 @@
 {
  "apps": {
   "Abaco": {
-   "behind": 2,
+   "behind": 5,
    "due": "2027-01-02T11:48:00Z",
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
@@ -9,7 +9,7 @@
    "words": "In the queue: Collaudo has tried it"
   },
   "Cielo": {
-   "behind": 2,
+   "behind": 5,
    "due": "2027-01-02T11:48:00Z",
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
@@ -17,14 +17,15 @@
    "words": "In the queue: Collaudo has tried it"
   },
   "Collaudo": {
-   "behind": 0,
+   "behind": 3,
+   "branch": "telaio-kit-8a9bf43",
    "pin": "af87c8e29dd4c7a4c0dfbf8f2b8becb59266e666",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-8a9bf43"
   },
   "Dorso": {
-   "behind": 2,
+   "behind": 5,
    "due": "2027-01-02T11:48:00Z",
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
@@ -32,22 +33,21 @@
    "words": "In the queue: Collaudo has tried it"
   },
   "Officina": {
-   "behind": 2,
-   "due": "2027-01-02T11:48:00Z",
-   "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "behind": 1,
+   "pin": "8d36f33bebae1cfc5b6fe9c2f12d086a4d8fcaef",
+   "stand": "quiet",
+   "state": "current",
+   "words": "Kit main's app code: only text changes since its pin"
   },
   "Riserva": {
-   "behind": 0,
+   "behind": 3,
    "pin": "af87c8e29dd4c7a4c0dfbf8f2b8becb59266e666",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to try the newest Kit"
   },
   "Solco": {
-   "behind": 2,
+   "behind": 5,
    "due": "2027-01-02T11:48:00Z",
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
@@ -55,7 +55,7 @@
    "words": "In the queue: Collaudo has tried it"
   },
   "fold-motion": {
-   "behind": 2,
+   "behind": 5,
    "due": "2027-01-02T11:48:00Z",
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
@@ -63,7 +63,7 @@
    "words": "In the queue: Collaudo has tried it"
   },
   "fold-taskbar": {
-   "behind": 2,
+   "behind": 5,
    "due": "2027-01-02T11:48:00Z",
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
@@ -71,14 +71,14 @@
    "words": "In the queue: Collaudo has tried it"
   },
   "fold-widgets": {
-   "behind": 0,
+   "behind": 3,
    "pin": "af87c8e29dd4c7a4c0dfbf8f2b8becb59266e666",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to try the newest Kit"
   },
   "nodo": {
-   "behind": 2,
+   "behind": 5,
    "due": "2027-01-02T11:48:00Z",
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
@@ -86,7 +86,7 @@
    "words": "In the queue: Collaudo has tried it"
   },
   "schedario": {
-   "behind": 2,
+   "behind": 5,
    "due": "2027-01-02T11:48:00Z",
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
@@ -94,7 +94,7 @@
    "words": "In the queue: Collaudo has tried it"
   },
   "stemma": {
-   "behind": 2,
+   "behind": 5,
    "due": "2027-01-02T11:48:00Z",
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
@@ -102,7 +102,7 @@
    "words": "In the queue: Collaudo has tried it"
   },
   "sveglia": {
-   "behind": 2,
+   "behind": 5,
    "due": "2027-01-02T11:48:00Z",
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
@@ -111,10 +111,10 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2027-01-01T12:44:52Z",
- "kit": "af87c8e29dd4c7a4c0dfbf8f2b8becb59266e666",
+ "checked": "2027-01-01T16:17:51Z",
+ "kit": "8a9bf438a07278bdf4a5bcf16ffa342ecce4c318",
  "problem": null,
  "releaseAt": "2027-01-02T11:48:00Z",
- "stage": "waiting",
+ "stage": "testing",
  "tried": "af87c8e29dd4c7a4c0dfbf8f2b8becb59266e666"
 }
