@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Merged only into debug builds, the ones Officina installs. Google Play's are release builds. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Scatola nera (1 Jan 2027), the black box: in every build Officina installs (they are debug builds), with
-         nothing to add in the app itself. Google Play's versions are release builds, so it never reaches them.
-         Exported so Officina can read it; ScatolaProvider turns every other app away. -->
     <application>
+        <!-- Scatola nera, the black box: how the app last closed when it shouldn't have, for Officina alone (checked by
+             signing certificate). Made first of all, so a fall while the app starts is recorded too -->
         <provider
             android:name="com.cerniera.kit.ScatolaProvider"
             android:authorities="${applicationId}.scatola"
             android:exported="true"
             android:initOrder="1000" />
+        <!-- Singhiozzo: the app times its own frames, for Collaudo alone (checked by signing certificate) -->
+        <provider
+            android:name="com.cerniera.kit.SinghiozzoProvider"
+            android:authorities="${applicationId}.singhiozzo"
+            android:exported="true" />
     </application>
 </manifest>
