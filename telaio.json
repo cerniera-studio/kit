@@ -1,109 +1,110 @@
 {
  "apps": {
   "Abaco": {
-   "behind": 0,
+   "behind": 2,
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to try the newest Kit"
   },
   "Cielo": {
-   "behind": 0,
+   "behind": 2,
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to try the newest Kit"
   },
   "Collaudo": {
-   "behind": 0,
+   "behind": 2,
+   "branch": "telaio-kit-af87c8e",
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-af87c8e"
   },
   "Dorso": {
-   "behind": 0,
+   "behind": 2,
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to try the newest Kit"
   },
   "Officina": {
-   "behind": 0,
+   "behind": 2,
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to try the newest Kit"
   },
   "Riserva": {
-   "behind": 0,
+   "behind": 2,
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to try the newest Kit"
   },
   "Solco": {
-   "behind": 0,
+   "behind": 2,
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to try the newest Kit"
   },
   "fold-motion": {
-   "behind": 0,
+   "behind": 2,
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to try the newest Kit"
   },
   "fold-taskbar": {
-   "behind": 0,
+   "behind": 2,
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to try the newest Kit"
   },
   "fold-widgets": {
-   "behind": 0,
+   "behind": 2,
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to try the newest Kit"
   },
   "nodo": {
-   "behind": 0,
+   "behind": 2,
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to try the newest Kit"
   },
   "schedario": {
-   "behind": 0,
+   "behind": 2,
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to try the newest Kit"
   },
   "stemma": {
-   "behind": 0,
+   "behind": 2,
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to try the newest Kit"
   },
   "sveglia": {
-   "behind": 0,
+   "behind": 2,
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "stand": "behind",
+   "state": "waiting",
+   "words": "Waiting for Collaudo to try the newest Kit"
   }
  },
  "canary": "Collaudo",
- "checked": "2026-12-31T02:03:08Z",
- "kit": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
+ "checked": "2027-01-01T11:47:49Z",
+ "kit": "af87c8e29dd4c7a4c0dfbf8f2b8becb59266e666",
  "problem": null,
  "releaseAt": null,
- "stage": "released",
+ "stage": "testing",
  "tried": "30f01522ee51909bc3a32af059a1d02c1910a4a5"
 }
