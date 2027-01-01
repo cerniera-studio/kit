@@ -16,6 +16,10 @@ and pulled into every app. A change here reaches every app in its next build.
   noon, the start of evening golden hour, sunset and civil dusk; `Sky.moon(instant)` gives the
   phase. NOAA's equations, pure arithmetic, no permissions. Apps pass the phone's location and fall
   back to `Sky.Place.LEEDS`. Tested against pysolar for Leeds (`gradle :kit:testDebugUnitTest`).
+- **Singhiozzo** (1 Jan 2027): each app times its own frames when Collaudo asks, since Android lets no app
+  see another's. `Singhiozzo.kt` holds the names the two sides share; the timer, `SinghiozzoProvider`, is in
+  `src/debug`, so only the builds Officina installs carry it and Google Play's never do. An app declares
+  nothing. It answers Collaudo alone, by its signing certificate, and glides the lists in front itself.
 - **Senso** (Fluido phase 0, 18 Nov 2026): the family's context engine, rules only.
   - `SensoRules.kt`: pure rules over a snapshot of signals, giving six moments, each with a
     confidence and the lines that built it: leaving soon, rain coming, listening, winding down,
