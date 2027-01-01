@@ -76,8 +76,8 @@
    "branch": "telaio-kit-af87c8e",
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
-   "state": "lifting",
-   "words": "Checks running on telaio-kit-af87c8e"
+   "state": "landed",
+   "words": "Brought up to af87c8e: on main, main's build follows"
   },
   "nodo": {
    "behind": 2,
@@ -113,7 +113,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2027-01-01T12:13:41Z",
+ "checked": "2027-01-01T12:18:53Z",
  "kit": "af87c8e29dd4c7a4c0dfbf8f2b8becb59266e666",
  "problem": null,
  "releaseAt": "2027-01-02T11:48:00Z",
