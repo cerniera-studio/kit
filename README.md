@@ -87,6 +87,7 @@ and pulled into every app. A change here reaches every app in its next build.
   checks what Senso offers (`.github/senso.sh`); screenshots go to the `screens` branch. Apps take
   the Kit as `kit/kit`, so they never build the lab.
 - **Crash.kt**: keeps a crash report and shows it on the next open with Share, Copy and Try again.
+- **ScatolaNera.kt, ScatolaRules.kt** (1 Jan 2027), *the black box*: every app records how it last closed when it shouldn't have (a crash, a freeze, a native fault, and Android closing it for failing to start, using too much, or running out of memory in use), with the build, how the phone was held and the part of the trace worth reading. Officina shows it on the rack. An app joins by pinning a Kit that has it, with no code of its own: the provider is in the Kit's *debug* manifest, so it is in every build Officina installs and never in Google Play's, which are release builds. It answers Officina alone, by its signing certificate; if Officina's key ever changes, `OFFICINA_CERT` must change with it. Nastro, which has no Kit, carries a copy of both files. Rules tested by `ScatolaRulesTest`.
 - **Fonts**: Italiana and Jost, both under the SIL Open Font Licence (texts alongside).
 
 ## Using it in an app
