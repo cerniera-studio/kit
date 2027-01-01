@@ -2,11 +2,11 @@
  "apps": {
   "Abaco": {
    "behind": 5,
-   "due": "2027-01-02T11:48:00Z",
+   "branch": "telaio-kit-8a9bf43",
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "state": "lifting",
+   "words": "A check failed on telaio-kit-8a9bf43: trying it once more"
   },
   "Cielo": {
    "behind": 5,
@@ -39,12 +39,11 @@
    "words": "Kit main's app code: only text changes since its pin"
   },
   "Riserva": {
-   "behind": 3,
-   "due": "2027-01-02T16:18:00Z",
-   "pin": "af87c8e29dd4c7a4c0dfbf8f2b8becb59266e666",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "behind": 0,
+   "pin": "8a9bf438a07278bdf4a5bcf16ffa342ecce4c318",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "Solco": {
    "behind": 5,
@@ -63,12 +62,11 @@
    "words": "In the queue: Collaudo has tried it"
   },
   "fold-taskbar": {
-   "behind": 5,
-   "due": "2027-01-02T11:48:00Z",
-   "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "behind": 0,
+   "pin": "8a9bf438a07278bdf4a5bcf16ffa342ecce4c318",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "fold-widgets": {
    "behind": 3,
@@ -88,11 +86,11 @@
   },
   "schedario": {
    "behind": 5,
-   "due": "2027-01-02T11:48:00Z",
+   "branch": "telaio-kit-8a9bf43",
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "state": "lifting",
+   "words": "A check failed on telaio-kit-8a9bf43: trying it once more"
   },
   "stemma": {
    "behind": 5,
@@ -112,7 +110,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2027-01-01T16:38:53Z",
+ "checked": "2027-01-01T22:56:22Z",
  "kit": "8a9bf438a07278bdf4a5bcf16ffa342ecce4c318",
  "problem": null,
  "releaseAt": "2027-01-02T11:48:00Z",
