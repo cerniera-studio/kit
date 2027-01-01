@@ -6,7 +6,7 @@
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
    "state": "lifting",
-   "words": "A check failed on telaio-kit-8a9bf43: trying it once more"
+   "words": "Checks running on telaio-kit-8a9bf43"
   },
   "Cielo": {
    "behind": 5,
@@ -90,7 +90,7 @@
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
    "state": "lifting",
-   "words": "A check failed on telaio-kit-8a9bf43: trying it once more"
+   "words": "Checks running on telaio-kit-8a9bf43"
   },
   "stemma": {
    "behind": 5,
@@ -110,7 +110,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2027-01-01T22:56:22Z",
+ "checked": "2027-01-01T23:01:36Z",
  "kit": "8a9bf438a07278bdf4a5bcf16ffa342ecce4c318",
  "problem": null,
  "releaseAt": "2027-01-02T11:48:00Z",
