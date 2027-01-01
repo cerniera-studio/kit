@@ -20,7 +20,7 @@
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
    "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-af87c8e"
+   "words": "Checks running on telaio-kit-af87c8e"
   },
   "Dorso": {
    "behind": 2,
@@ -101,7 +101,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2027-01-01T11:47:49Z",
+ "checked": "2027-01-01T11:52:59Z",
  "kit": "af87c8e29dd4c7a4c0dfbf8f2b8becb59266e666",
  "problem": null,
  "releaseAt": null,
