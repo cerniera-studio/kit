@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Scatola nera (1 Jan 2027), the black box: in every build Officina installs (they are debug builds), with
+         nothing to add in the app itself. Google Play's versions are release builds, so it never reaches them.
+         Exported so Officina can read it; ScatolaProvider turns every other app away. -->
+    <application>
+        <provider
+            android:name="com.cerniera.kit.ScatolaProvider"
+            android:authorities="${applicationId}.scatola"
+            android:exported="true"
+            android:initOrder="1000" />
+    </application>
+</manifest>
