@@ -47,19 +47,19 @@
   },
   "Solco": {
    "behind": 5,
-   "due": "2027-01-02T11:48:00Z",
+   "branch": "telaio-kit-8a9bf43",
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-8a9bf43"
   },
   "fold-motion": {
    "behind": 5,
-   "due": "2027-01-02T11:48:00Z",
+   "branch": "telaio-kit-8a9bf43",
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "state": "lifting",
+   "words": "A check failed on telaio-kit-8a9bf43: trying it once more"
   },
   "fold-taskbar": {
    "behind": 0,
@@ -70,19 +70,19 @@
   },
   "fold-widgets": {
    "behind": 3,
-   "due": "2027-01-02T16:18:00Z",
+   "branch": "telaio-kit-8a9bf43",
    "pin": "af87c8e29dd4c7a4c0dfbf8f2b8becb59266e666",
    "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "state": "lifting",
+   "words": "A check failed on telaio-kit-8a9bf43: trying it once more"
   },
   "nodo": {
    "behind": 5,
-   "due": "2027-01-02T11:48:00Z",
+   "branch": "telaio-kit-8a9bf43",
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "state": "landed",
+   "words": "Brought up to 8a9bf43: on main, main's build follows"
   },
   "schedario": {
    "behind": 0,
@@ -92,24 +92,23 @@
    "words": "On Kit main"
   },
   "stemma": {
-   "behind": 5,
-   "due": "2027-01-02T11:48:00Z",
-   "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "behind": 0,
+   "pin": "8a9bf438a07278bdf4a5bcf16ffa342ecce4c318",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "sveglia": {
    "behind": 5,
-   "due": "2027-01-02T11:48:00Z",
+   "branch": "telaio-kit-8a9bf43",
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "state": "landed",
+   "words": "Brought up to 8a9bf43: on main, main's build follows"
   }
  },
  "canary": "Collaudo",
- "checked": "2027-01-01T23:22:25Z",
+ "checked": "2027-01-02T03:23:06Z",
  "kit": "8a9bf438a07278bdf4a5bcf16ffa342ecce4c318",
  "problem": null,
  "releaseAt": "2027-01-02T11:48:00Z",
