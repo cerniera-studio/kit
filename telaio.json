@@ -51,7 +51,7 @@
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
    "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-8a9bf43"
+   "words": "Checks running on telaio-kit-8a9bf43"
   },
   "fold-motion": {
    "behind": 5,
@@ -59,7 +59,7 @@
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
    "state": "lifting",
-   "words": "A check failed on telaio-kit-8a9bf43: trying it once more"
+   "words": "Checks running on telaio-kit-8a9bf43"
   },
   "fold-taskbar": {
    "behind": 0,
@@ -74,15 +74,14 @@
    "pin": "af87c8e29dd4c7a4c0dfbf8f2b8becb59266e666",
    "stand": "behind",
    "state": "lifting",
-   "words": "A check failed on telaio-kit-8a9bf43: trying it once more"
+   "words": "Checks running on telaio-kit-8a9bf43"
   },
   "nodo": {
-   "behind": 5,
-   "branch": "telaio-kit-8a9bf43",
-   "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
-   "stand": "behind",
-   "state": "landed",
-   "words": "Brought up to 8a9bf43: on main, main's build follows"
+   "behind": 0,
+   "pin": "8a9bf438a07278bdf4a5bcf16ffa342ecce4c318",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "schedario": {
    "behind": 0,
@@ -99,16 +98,15 @@
    "words": "On Kit main"
   },
   "sveglia": {
-   "behind": 5,
-   "branch": "telaio-kit-8a9bf43",
-   "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
-   "stand": "behind",
-   "state": "landed",
-   "words": "Brought up to 8a9bf43: on main, main's build follows"
+   "behind": 0,
+   "pin": "8a9bf438a07278bdf4a5bcf16ffa342ecce4c318",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   }
  },
  "canary": "Collaudo",
- "checked": "2027-01-02T03:23:06Z",
+ "checked": "2027-01-02T03:28:40Z",
  "kit": "8a9bf438a07278bdf4a5bcf16ffa342ecce4c318",
  "problem": null,
  "releaseAt": "2027-01-02T11:48:00Z",
