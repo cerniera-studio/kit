@@ -83,8 +83,8 @@
    "branch": "telaio-kit-8a9bf43",
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
-   "state": "lifting",
-   "words": "Checks running on telaio-kit-8a9bf43"
+   "state": "landed",
+   "words": "Brought up to 8a9bf43: on main, main's build follows"
   },
   "stemma": {
    "behind": 0,
@@ -102,7 +102,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2027-01-02T17:16:36Z",
+ "checked": "2027-01-02T17:47:49Z",
  "kit": "8a9bf438a07278bdf4a5bcf16ffa342ecce4c318",
  "problem": null,
  "releaseAt": null,
