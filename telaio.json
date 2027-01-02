@@ -79,12 +79,11 @@
    "words": "On Kit main"
   },
   "schedario": {
-   "behind": 5,
-   "branch": "telaio-kit-8a9bf43",
-   "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
-   "stand": "behind",
-   "state": "landed",
-   "words": "Brought up to 8a9bf43: on main, main's build follows"
+   "behind": 0,
+   "pin": "8a9bf438a07278bdf4a5bcf16ffa342ecce4c318",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "stemma": {
    "behind": 0,
@@ -102,7 +101,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2027-01-02T17:47:49Z",
+ "checked": "2027-01-02T17:53:04Z",
  "kit": "8a9bf438a07278bdf4a5bcf16ffa342ecce4c318",
  "problem": null,
  "releaseAt": null,
