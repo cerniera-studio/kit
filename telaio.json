@@ -9,12 +9,11 @@
    "words": "A run failed on telaio-kit-8a9bf43, so the Kit change is left there. Main is unchanged."
   },
   "Cielo": {
-   "behind": 5,
-   "due": "2027-01-02T11:48:00Z",
-   "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "behind": 0,
+   "pin": "8a9bf438a07278bdf4a5bcf16ffa342ecce4c318",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "Collaudo": {
    "behind": 0,
@@ -24,12 +23,11 @@
    "words": "On Kit main"
   },
   "Dorso": {
-   "behind": 5,
-   "due": "2027-01-02T11:48:00Z",
-   "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
-   "stand": "behind",
-   "state": "waiting",
-   "words": "In the queue: Collaudo has tried it"
+   "behind": 0,
+   "pin": "8a9bf438a07278bdf4a5bcf16ffa342ecce4c318",
+   "stand": "current",
+   "state": "current",
+   "words": "On Kit main"
   },
   "Officina": {
    "behind": 1,
@@ -81,11 +79,12 @@
    "words": "On Kit main"
   },
   "schedario": {
-   "behind": 0,
-   "pin": "8a9bf438a07278bdf4a5bcf16ffa342ecce4c318",
-   "stand": "current",
-   "state": "current",
-   "words": "On Kit main"
+   "behind": 5,
+   "branch": "telaio-kit-8a9bf43",
+   "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
+   "stand": "behind",
+   "state": "lifting",
+   "words": "Waiting for its build to start on telaio-kit-8a9bf43"
   },
   "stemma": {
    "behind": 0,
@@ -103,10 +102,10 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2027-01-02T04:16:36Z",
+ "checked": "2027-01-02T17:11:21Z",
  "kit": "8a9bf438a07278bdf4a5bcf16ffa342ecce4c318",
  "problem": null,
- "releaseAt": "2027-01-02T11:48:00Z",
- "stage": "waiting",
+ "releaseAt": null,
+ "stage": "released",
  "tried": "8a9bf438a07278bdf4a5bcf16ffa342ecce4c318"
 }
