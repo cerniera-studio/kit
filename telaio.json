@@ -84,7 +84,7 @@
    "pin": "30f01522ee51909bc3a32af059a1d02c1910a4a5",
    "stand": "behind",
    "state": "lifting",
-   "words": "Waiting for its build to start on telaio-kit-8a9bf43"
+   "words": "Checks running on telaio-kit-8a9bf43"
   },
   "stemma": {
    "behind": 0,
@@ -102,7 +102,7 @@
   }
  },
  "canary": "Collaudo",
- "checked": "2027-01-02T17:11:21Z",
+ "checked": "2027-01-02T17:16:36Z",
  "kit": "8a9bf438a07278bdf4a5bcf16ffa342ecce4c318",
  "problem": null,
  "releaseAt": null,
